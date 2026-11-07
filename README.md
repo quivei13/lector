@@ -29,7 +29,7 @@ En el iPhone: abrí la dirección en Safari, tocá **Compartir → Agregar a pan
 y abrí la app una vez con internet. A partir de ahí funciona sin conexión.
 Los libros no se suben a ningún lado: se abren desde el teléfono.
 
-- **▲ / ▼**: línea o palabra anterior / siguiente.
+- **▲ / ▼**: línea anterior / siguiente. En palabra por palabra se reemplazan por **▶ / ❚❚**.
 - **Tocar el texto**: lleva la franja a esa línea o palabra.
 - **Deslizar a los costados**: cambia de página en EPUB y MOBI; en PDF se desplaza con el dedo.
 
@@ -40,8 +40,10 @@ Los libros no se suben a ningún lado: se abren desde el teléfono.
 - **Modo**: *Ajustar a línea* (la franja se ajusta a las líneas reales del texto)
   o *Franja libre* (alto fijo; sirve para PDFs escaneados sin texto).
 - **Letra A− / A+** en la barra superior: tamaño de letra en EPUB/MOBI (zoom en PDF); el porcentaje vuelve al tamaño original.
-- **Palabra por palabra** (`W`): la franja resalta una sola palabra; `↓`/`↑` pasan a la
-  palabra siguiente/anterior y, al final de la línea, siguen en la próxima. Solo en modo *Ajustar a línea*.
+- **Palabra por palabra** (`W`): la franja resalta una sola palabra y avanza sola a 250 palabras
+  por minuto, siguiendo de línea en línea y de página en página. **▶ Reproducir / ❚❚ Pausa**
+  (o `Espacio`) la detiene y la retoma; un clic en una palabra lleva la lectura ahí.
+  `↓`/`↑` siguen moviendo de a una palabra. Solo en modo *Ajustar a línea*.
 - **⚙ Opciones**: oculta o muestra la barra de opciones de la guía para dejar más espacio al texto.
 - **☰ Índice** (`I`): lista de capítulos o secciones del documento; un clic lleva a esa parte y la sección actual aparece marcada.
 - **Seguir puntero**, **color** e **intensidad** del resaltado, y **tema** claro / sepia / oscuro.
@@ -55,6 +57,7 @@ Los ajustes y la última posición de cada libro se guardan en el navegador.
 | `↓` / `J` · `↑` / `K` | Línea siguiente / anterior (cambia de página al llegar al borde) |
 | `Shift` + `↓` / `↑` | Saltar 5 líneas |
 | `→` `←` `AvPág` `RePág` `Espacio` | Cambiar de página |
+| `Espacio` / `P` | En palabra por palabra: reproducir / pausar |
 | `+` / `-` | Más / menos líneas (alto de la franja en modo libre) |
 | `[` / `]` | Opacidad del texto no resaltado |
 | `{` / `}` | Opacidad del texto resaltado |

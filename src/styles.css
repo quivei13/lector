@@ -421,6 +421,14 @@ dialog form { text-align: right; }
     inset: -14px;
 }
 
+body:not(.word-mode) .word-only { display: none; }
+
+#play-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+}
+
 .touch-controls button:active {
     color: var(--fg);
     background: color-mix(in srgb, var(--bar-bg) 75%, transparent);
@@ -428,6 +436,8 @@ dialog form { text-align: right; }
 
 @media (pointer: coarse) {
     body.has-doc .touch-controls { display: flex; }
+    /* Word by word reads on its own: one play / pause button replaces ▲ / ▼. */
+    body.word-mode #touch-prev, body.word-mode #touch-next, #play-btn { display: none; }
     body.guide-off .touch-controls { display: none; }
     .fine-pointer, #help-btn, .bar kbd, .switch:has(#follow-mouse) { display: none; }
     .coarse-pointer { display: inline; }

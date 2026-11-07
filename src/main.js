@@ -15,6 +15,19 @@ const getReader = () => reader
 
 const guide = new ReadingGuide($('guide-layer'))
 
+// Play / pause of the automatic word by word reading.
+const syncPlay = playing => {
+    $('play-btn').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir'
+    $('touch-play').textContent = playing ? '❚❚' : '▶'
+    for (const b of [$('play-btn'), $('touch-play')]) {
+        b.setAttribute('aria-pressed', playing)
+        b.setAttribute('aria-label', playing ? 'Pausar la lectura automática' : 'Reproducir la lectura automática')
+    }
+}
+guide.onPlayChange = syncPlay
+syncPlay(false)
+for (const b of [$('play-btn'), $('touch-play')]) b.addEventListener('click', () => guide.togglePlay())
+
 const openFile = () => fileInput.click()
 const toggleHelp = () => help.open ? help.close() : help.showModal()
 const closeHelp = () => help.open && help.close()

@@ -42,7 +42,14 @@ export function setupControls({ guide, getReader, actions }) {
                 case 'ArrowUp': case 'k': case 'K':
                     if (!settings.guideEnabled) return false
                     guide.move(e.shiftKey ? -5 : -1); return true
-                case 'ArrowRight': case 'PageDown': case ' ':
+                case ' ': case 'p': case 'P':
+                    if (settings.wordMode && settings.mode === 'snap' && settings.guideEnabled) {
+                        guide.togglePlay()
+                        return true
+                    }
+                    if (e.key !== ' ') return false
+                    reader.nextPage(); return true
+                case 'ArrowRight': case 'PageDown':
                     reader.nextPage(); return true
                 case 'ArrowLeft': case 'PageUp':
                     reader.prevPage(); return true
@@ -77,7 +84,8 @@ export function setupControls({ guide, getReader, actions }) {
 
     let moveFrame = 0
     const onPointerMove = (x, y) => {
-        if (!settings.guideEnabled || !settings.followMouse || guide.dragging) return
+        // While reading on its own, only a click moves the guide.
+        if (!settings.guideEnabled || !settings.followMouse || guide.dragging || guide.playing) return
         cancelAnimationFrame(moveFrame)
         moveFrame = requestAnimationFrame(() => inArea(x, y) && guide.pointAt(x, y))
     }

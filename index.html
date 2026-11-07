@@ -42,6 +42,7 @@
                 <option value="dark">Oscuro</option>
             </select>
         </label>
+        <button id="play-btn" class="word-only" data-needs-doc title="Reproducir / pausar palabra por palabra (Espacio)">▶ Reproducir</button>
         <button id="options-btn" data-needs-doc aria-controls="guide-bar" title="Mostrar / ocultar las opciones de la guía">⚙ Opciones <span class="chevron" aria-hidden="true">▴</span></button>
         <button id="help-btn" title="Atajos de teclado (?)" aria-label="Atajos de teclado">?</button>
     </header>
@@ -116,6 +117,7 @@
     </div>
 
     <div id="touch-controls" class="touch-controls" data-needs-doc>
+        <button id="touch-play" class="word-only" type="button">▶</button>
         <button id="touch-prev" type="button" aria-label="Línea o palabra anterior">▲</button>
         <button id="touch-next" type="button" aria-label="Línea o palabra siguiente">▼</button>
     </div>
@@ -137,7 +139,8 @@
             <tr><td><kbd>G</kbd></td><td>Activar / desactivar la guía</td></tr>
             <tr><td><kbd>M</kbd></td><td>Modo ajustar a línea / franja libre</td></tr>
             <tr><td><kbd>F</kbd></td><td>Seguir el puntero del mouse</td></tr>
-            <tr><td><kbd>W</kbd></td><td>Palabra por palabra: <kbd>↓</kbd>/<kbd>↑</kbd> pasan a la palabra siguiente/anterior</td></tr>
+            <tr><td><kbd>W</kbd></td><td>Palabra por palabra: las palabras avanzan solas a 250 por minuto</td></tr>
+            <tr><td><kbd>Espacio</kbd> / <kbd>P</kbd></td><td>En palabra por palabra: reproducir / pausar (si no, <kbd>Espacio</kbd> cambia de página)</td></tr>
             <tr><td><kbd>I</kbd></td><td>Mostrar / ocultar el índice de contenido</td></tr>
             <tr><td><kbd>O</kbd></td><td>Abrir archivo</td></tr>
         </table>

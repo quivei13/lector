@@ -2,7 +2,7 @@
 // huge box-shadow is the veil that dims everything outside the band, and its
 // own background controls how visible the highlighted text is.
 
-import { settings, setSetting, clamp, THEMES } from '../settings.js'
+import { settings, setSetting, onSettingChange, clamp, THEMES } from '../settings.js'
 
 const rgba = (hex, alpha) => {
     const n = parseInt(hex.slice(1), 16)
@@ -16,6 +16,11 @@ export class ReadingGuide {
     #frame = 0
     #pending = 0
     #busy = false
+    #draining = null
+    playing = false
+    #playTimer = 0
+    #nextAt = 0
+    onPlayChange = () => {}
 
     constructor(layer) {
         this.layer = layer
@@ -23,6 +28,9 @@ export class ReadingGuide {
         this.handle = layer.querySelector('.guide-handle')
         this.#setupHandle()
         window.addEventListener('resize', () => this.render())
+        // Auto-advance only makes sense word by word, on screen.
+        onSettingChange(() => !this.#canPlay() && this.pause())
+        document.addEventListener('visibilitychange', () => document.hidden && this.pause())
     }
 
     attach(reader) {
@@ -35,6 +43,7 @@ export class ReadingGuide {
     }
 
     detach() {
+        this.pause()
         this.reader = null
         this.cursor = null
         this.render()
@@ -68,7 +77,8 @@ export class ReadingGuide {
     // Key repeat can fire faster than a page turn; coalesce pending steps.
     move(delta) {
         this.#pending += delta
-        if (!this.#busy) this.#drain()
+        if (!this.#busy) this.#draining = this.#drain()
+        return this.#draining
     }
 
     async #drain() {
@@ -112,6 +122,53 @@ export class ReadingGuide {
         return settings.wordMode && settings.mode === 'snap'
     }
 
+    // ---- automatic word by word --------------------------------------------
+
+    #canPlay() {
+        return !!this.reader && settings.guideEnabled && this.#wordMode()
+    }
+
+    play() {
+        if (this.playing || !this.#canPlay()) return
+        this.playing = true
+        this.onPlayChange(true)
+        this.#restartPace()
+    }
+
+    pause() {
+        if (!this.playing) return
+        this.playing = false
+        clearTimeout(this.#playTimer)
+        this.onPlayChange(false)
+    }
+
+    togglePlay() {
+        this.playing ? this.pause() : this.play()
+    }
+
+    // Each word is due at a fixed time, so late timers and page turns do not
+    // add up: the pace stays at exactly `wpm` words per minute.
+    #restartPace() {
+        this.#nextAt = performance.now() + 60000 / settings.wpm
+        this.#scheduleTick()
+    }
+
+    #scheduleTick() {
+        clearTimeout(this.#playTimer)
+        this.#playTimer = setTimeout(() => this.#tick(), Math.max(0, this.#nextAt - performance.now()))
+    }
+
+    async #tick() {
+        if (!this.playing) return
+        const before = JSON.stringify(this.cursor)
+        await this.move(1)
+        if (!this.playing) return
+        if (JSON.stringify(this.cursor) === before) return this.pause() // end of the document
+        // After a long stall (a slow page turn) start counting again from now.
+        this.#nextAt = Math.max(this.#nextAt + 60000 / settings.wpm, performance.now())
+        this.#scheduleTick()
+    }
+
     // One word forward or back; past the end of the line, the first word of
     // the next line (or the last word of the previous one).
     async #stepWord(dir) {
@@ -135,6 +192,8 @@ export class ReadingGuide {
             if (!c) return
             this.cursor = this.#wordMode() ? { ...c, word: this.#wordIndexAt(c, x) } : c
         }
+        // A clicked word gets its full time before the reading moves on.
+        if (this.playing) this.#restartPace()
         this.render()
     }
 

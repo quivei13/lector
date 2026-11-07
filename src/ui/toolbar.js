@@ -35,6 +35,7 @@ export function setupToolbar({ getReader, openFile, toggleHelp }) {
     const syncLinesState = () => {
         $('lines').disabled = settings.mode === 'free' || settings.wordMode
         $('word-mode').disabled = settings.mode === 'free'
+        document.body.classList.toggle('word-mode', settings.wordMode && settings.mode === 'snap')
     }
     syncLinesState()
     onSettingChange(k => (k === 'mode' || k === 'wordMode') && syncLinesState())
