@@ -40,8 +40,8 @@ Los libros no se suben a ningún lado: se abren desde el teléfono.
 - **Modo**: *Ajustar a línea* (la franja se ajusta a las líneas reales del texto)
   o *Franja libre* (alto fijo; sirve para PDFs escaneados sin texto).
 - **Letra A− / A+** en la barra superior: tamaño de letra en EPUB/MOBI (zoom en PDF); el porcentaje vuelve al tamaño original.
-- **Palabra por palabra** (`W`): la franja resalta una sola palabra y avanza sola a 250 palabras
-  por minuto, siguiendo de línea en línea y de página en página. **▶ Reproducir / ❚❚ Pausa**
+- **Palabra por palabra** (`W`): la franja resalta una sola palabra y avanza sola, a 200 palabras
+  por minuto de entrada (control **Velocidad**, de 100 a 400), siguiendo de línea en línea y de página en página. **▶ Reproducir / ❚❚ Pausa**
   (o `Espacio`) la detiene y la retoma; un clic en una palabra lleva la lectura ahí.
   `↓`/`↑` siguen moviendo de a una palabra. Solo en modo *Ajustar a línea*.
 - **⚙ Opciones**: oculta o muestra la barra de opciones de la guía para dejar más espacio al texto.

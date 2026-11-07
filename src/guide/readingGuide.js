@@ -147,9 +147,9 @@ export class ReadingGuide {
     }
 
     // Each word is due at a fixed time, so late timers and page turns do not
-    // add up: the pace stays at exactly `wpm` words per minute.
+    // add up: the pace stays at exactly `wordsPerMinute`.
     #restartPace() {
-        this.#nextAt = performance.now() + 60000 / settings.wpm
+        this.#nextAt = performance.now() + 60000 / settings.wordsPerMinute
         this.#scheduleTick()
     }
 
@@ -165,7 +165,7 @@ export class ReadingGuide {
         if (!this.playing) return
         if (JSON.stringify(this.cursor) === before) return this.pause() // end of the document
         // After a long stall (a slow page turn) start counting again from now.
-        this.#nextAt = Math.max(this.#nextAt + 60000 / settings.wpm, performance.now())
+        this.#nextAt = Math.max(this.#nextAt + 60000 / settings.wordsPerMinute, performance.now())
         this.#scheduleTick()
     }
 

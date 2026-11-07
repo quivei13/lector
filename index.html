@@ -79,6 +79,10 @@
             <input type="checkbox" id="word-mode">
             <span>Palabra por palabra <kbd>W</kbd></span>
         </label>
+        <label class="slider small word-only">
+            <span>Velocidad <output id="wpm-value"></output></span>
+            <input type="range" id="wpm" min="100" max="400" step="10">
+        </label>
         <label class="group color">
             <span class="muted">Color</span>
             <input type="color" id="tint-color">
@@ -139,7 +143,7 @@
             <tr><td><kbd>G</kbd></td><td>Activar / desactivar la guía</td></tr>
             <tr><td><kbd>M</kbd></td><td>Modo ajustar a línea / franja libre</td></tr>
             <tr><td><kbd>F</kbd></td><td>Seguir el puntero del mouse</td></tr>
-            <tr><td><kbd>W</kbd></td><td>Palabra por palabra: las palabras avanzan solas a 250 por minuto</td></tr>
+            <tr><td><kbd>W</kbd></td><td>Palabra por palabra: las palabras avanzan solas (velocidad ajustable)</td></tr>
             <tr><td><kbd>Espacio</kbd> / <kbd>P</kbd></td><td>En palabra por palabra: reproducir / pausar (si no, <kbd>Espacio</kbd> cambia de página)</td></tr>
             <tr><td><kbd>I</kbd></td><td>Mostrar / ocultar el índice de contenido</td></tr>
             <tr><td><kbd>O</kbd></td><td>Abrir archivo</td></tr>

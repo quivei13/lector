@@ -20,7 +20,7 @@ export const DEFAULTS = {
     freeHeight: 44,            // alto de la franja en modo libre (px)
     followMouse: true,
     wordMode: false,           // la guía avanza palabra por palabra
-    wpm: 250,                  // velocidad del avance automático (palabras por minuto)
+    wordsPerMinute: 200,       // velocidad del avance automático
     // barra de opciones de la guía visible (plegada de entrada en el teléfono)
     optionsOpen: !window.matchMedia('(max-width: 640px)').matches,
     theme: 'light',
