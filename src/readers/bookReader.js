@@ -336,6 +336,11 @@ export class BookReader extends EventTarget {
         return `${settings.fontSize}%`
     }
 
+    // Changes every time the visible page changes.
+    pageOf() {
+        return this.lastLocation?.cfi ?? null
+    }
+
     position() {
         return { cfi: this.lastLocation?.cfi }
     }

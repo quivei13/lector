@@ -4,6 +4,10 @@
 
 import { settings, setSetting, onSettingChange, clamp, THEMES } from '../settings.js'
 
+// Extra time on the first word of a new page while reading on its own, so the
+// page-turn animation does not swallow it.
+const PAGE_TURN_PAUSE = 1000
+
 const rgba = (hex, alpha) => {
     const n = parseInt(hex.slice(1), 16)
     return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${clamp(alpha, 0, 1)})`
@@ -161,11 +165,16 @@ export class ReadingGuide {
     async #tick() {
         if (!this.playing) return
         const before = JSON.stringify(this.cursor)
+        const pageBefore = this.reader.pageOf(this.cursor)
         await this.move(1)
         if (!this.playing) return
         if (JSON.stringify(this.cursor) === before) return this.pause() // end of the document
-        // After a long stall (a slow page turn) start counting again from now.
-        this.#nextAt = Math.max(this.#nextAt + 60000 / settings.wordsPerMinute, performance.now())
+        // After a long stall start counting again from now.
+        const interval = 60000 / settings.wordsPerMinute
+        this.#nextAt = this.reader.pageOf(this.cursor) !== pageBefore
+            // Counted from when the new page is on screen.
+            ? performance.now() + interval + PAGE_TURN_PAUSE
+            : Math.max(this.#nextAt + interval, performance.now())
         this.#scheduleTick()
     }
 

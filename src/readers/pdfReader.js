@@ -448,6 +448,10 @@ export class PdfReader extends EventTarget {
         return `${Math.round(this.#scale * 100)}%`
     }
 
+    pageOf(cursor) {
+        return cursor?.page ?? null
+    }
+
     position() {
         const i = this.#currentPageIndex()
         const r = this.#pages[i].el.getBoundingClientRect()
