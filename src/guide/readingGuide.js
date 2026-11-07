@@ -6,7 +6,7 @@ import { settings, setSetting, onSettingChange, clamp, THEMES } from '../setting
 
 // Extra time on the first word of a new page while reading on its own, so the
 // page-turn animation does not swallow it.
-const PAGE_TURN_PAUSE = 1000
+const PAGE_TURN_PAUSE = 750
 
 const hexToRgb = hex => {
     const n = parseInt(hex.slice(1), 16)
