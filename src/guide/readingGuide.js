@@ -8,6 +8,34 @@ import { settings, setSetting, onSettingChange, clamp, THEMES } from '../setting
 // page-turn animation does not swallow it.
 const PAGE_TURN_PAUSE = 1000
 
+const hexToRgb = hex => {
+    const n = parseInt(hex.slice(1), 16)
+    return [n >> 16 & 255, n >> 8 & 255, n & 255]
+}
+
+const luminance = rgb => {
+    const [r, g, b] = rgb.map(c => {
+        c /= 255
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+// "Letras de color" must stay readable: a light colour is darkened on a light
+// page (and a dark one lightened on a dark page) until it reaches a 4.5:1
+// contrast with the page. The glow keeps the colour exactly as chosen.
+const readableRgb = (hex, pageBg) => {
+    let rgb = hexToRgb(hex)
+    const bg = luminance(hexToRgb(pageBg))
+    const darkPage = bg < 0.2
+    for (let i = 0; i < 40; i++) {
+        const l = luminance(rgb)
+        if (darkPage ? l + 0.05 >= 4.5 * (bg + 0.05) : bg + 0.05 >= 4.5 * (l + 0.05)) break
+        rgb = rgb.map(c => darkPage ? c + (255 - c) * 0.08 : c * 0.92)
+    }
+    return rgb.map(Math.round)
+}
+
 const rgba = (hex, alpha) => {
     const n = parseInt(hex.slice(1), 16)
     return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${clamp(alpha, 0, 1)})`
@@ -30,6 +58,11 @@ export class ReadingGuide {
         this.layer = layer
         this.band = layer.querySelector('.guide-band')
         this.handle = layer.querySelector('.guide-handle')
+        // Holds the recoloured letters of a PDF; below the band, so the
+        // band's own veil (highlighted text opacity) also covers them.
+        this.letters = document.createElement('div')
+        this.letters.className = 'guide-letters'
+        layer.prepend(this.letters)
         this.#setupHandle()
         window.addEventListener('resize', () => this.render())
         // Auto-advance only makes sense word by word, on screen.
@@ -240,6 +273,7 @@ export class ReadingGuide {
         const { reader, layer, band } = this
         const s = settings
         if (!reader || !s.guideEnabled) {
+            this.#clearLetters()
             layer.hidden = true
             return
         }
@@ -255,6 +289,7 @@ export class ReadingGuide {
                 : reader.bandRect(this.cursor, s.linesPerBand))
         }
         if (!rect) {
+            this.#clearLetters()
             layer.hidden = true
             return
         }
@@ -278,9 +313,54 @@ export class ReadingGuide {
 
         const pageBg = THEMES[s.theme].pageBg
         band.style.boxShadow = `0 0 0 200vmax ${rgba(pageBg, 1 - s.dimOpacity)}`
-        const tint = rgba(s.tintColor, s.tintStrength)
+        const letters = s.highlightStyle === 'letters' && s.mode === 'snap' && this.#paintLetters(rect, area, pageBg)
+        if (!letters) this.#clearLetters()
+        // With coloured letters the band only keeps the veil for the
+        // highlighted text's opacity; otherwise it is also tinted.
+        const tint = rgba(s.tintColor, letters ? 0 : s.tintStrength)
         band.style.background = `linear-gradient(${tint}, ${tint}), ${rgba(pageBg, 1 - s.highlightOpacity)}`
         layer.classList.toggle('free', s.mode === 'free')
+        layer.classList.toggle('letters', !!letters)
+    }
+
+    #paintLetters(rect, area, pageBg) {
+        const s = settings
+        const rgb = readableRgb(s.tintColor, pageBg)
+        const glow = clamp(s.tintStrength * 2, 0, 1)
+        const look = {
+            rgb,
+            color: `rgb(${rgb.join(', ')})`,
+            glow: glow ? `0 0 ${(0.12 + 0.3 * glow).toFixed(2)}em ${rgba(s.tintColor, glow)}` : 'none',
+            glowPx: Math.round(2 + 6 * glow) * (glow > 0),
+            glowColor: rgba(s.tintColor, glow),
+        }
+        const wordMode = this.#wordMode()
+        const target = {
+            cursor: this.cursor,
+            count: wordMode ? 1 : s.linesPerBand,
+            word: wordMode ? clamp(this.cursor.word ?? 0, 0, Math.max(0, this.reader.wordsOf(this.cursor).length - 1)) : null,
+        }
+        // A little room above and below for accents and descenders.
+        const box = { left: rect.left - 1, right: rect.right + 1, top: rect.top - 2, bottom: rect.bottom + 2 }
+        const result = this.reader.paintLetters?.(target, look, box)
+        if (!result) return false
+        if (result === 'dom') {
+            this.letters.replaceChildren()
+            return true
+        }
+        if (this.letters.firstChild !== result) this.letters.replaceChildren(result)
+        Object.assign(result.style, {
+            left: `${box.left - area.left}px`,
+            top: `${box.top - area.top}px`,
+            width: `${box.right - box.left}px`,
+            height: `${box.bottom - box.top}px`,
+        })
+        return true
+    }
+
+    #clearLetters() {
+        this.reader?.paintLetters?.(null)
+        if (this.letters.firstChild) this.letters.replaceChildren()
     }
 
     // Free mode: drag the handle under the band to change its height.

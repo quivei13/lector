@@ -17,6 +17,7 @@ export const DEFAULTS = {
     linesPerBand: 1,
     tintColor: '#ffd84d',
     tintStrength: 0.28,
+    highlightStyle: 'band',    // 'band' (zona) | 'letters' (letras de color)
     freeHeight: 44,            // alto de la franja en modo libre (px)
     followMouse: true,
     wordMode: false,           // la guía avanza palabra por palabra

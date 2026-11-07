@@ -41,7 +41,7 @@ export function groupIntoLines(rects) {
         line.bottom = Math.max(...normal.map(r => r.bottom))
         line.words = line.rects
             .sort((a, b) => a.left - b.left)
-            .map(({ left, right, top, bottom }) => ({ left, right, top, bottom }))
+            .map(({ left, right, top, bottom, src }) => ({ left, right, top, bottom, src }))
         delete line.rects
         delete line.ref
     }

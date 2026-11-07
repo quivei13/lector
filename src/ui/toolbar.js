@@ -16,6 +16,7 @@ const bindings = [
     ['word-mode', 'wordMode', el => el.checked, (el, v) => el.checked = v],
     ['wpm', 'wordsPerMinute', el => +el.value, (el, v) => el.value = v, 'wpm-value', v => `${v} p/min`],
     ['tint-color', 'tintColor', el => el.value, (el, v) => el.value = v],
+    ['highlight-style', 'highlightStyle', el => el.value, (el, v) => el.value = v],
     ['tint-strength', 'tintStrength', el => el.value / 100, (el, v) => el.value = Math.round(v * 100), 'tint-value', pct],
     ['theme', 'theme', el => el.value, (el, v) => el.value = v],
 ]

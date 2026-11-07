@@ -219,6 +219,8 @@ export class BookReader extends EventTarget {
                     range.setEnd(node, m.index + m[0].length)
                     const word = visibleRects()
                     if (word.length === 1) ink(word[0], m[0], node.parentElement, s)
+                    const src = { node, start: m.index, end: m.index + m[0].length }
+                    for (const r of word) r.src = src
                     rects.push(...word)
                 }
             }
@@ -334,6 +336,44 @@ export class BookReader extends EventTarget {
 
     zoomLabel() {
         return `${settings.fontSize}%`
+    }
+
+    // "Letras de color": the browser's Custom Highlight API colours the
+    // words' own letters inside the book, without touching its layout.
+    #lettersDoc = null
+
+    paintLetters(target, look) {
+        const name = 'lector-guide'
+        const clear = () => {
+            this.#lettersDoc?.defaultView?.CSS?.highlights?.delete(name)
+            this.#lettersDoc = null
+        }
+        if (!target) return clear(), null
+        const lines = this.#lines.slice(target.cursor.idx, target.cursor.idx + target.count)
+        const words = (target.word == null
+            ? lines.flatMap(l => l.words)
+            : [lines[0]?.words[target.word]]).filter(w => w?.src)
+        const doc = words[0]?.src.node.ownerDocument
+        const win = doc?.defaultView
+        if (!win?.CSS?.highlights || !win.Highlight) return clear(), null
+        if (this.#lettersDoc !== doc) clear()
+        const ranges = words.map(({ src }) => {
+            const range = doc.createRange()
+            range.setStart(src.node, src.start)
+            range.setEnd(src.node, src.end)
+            return range
+        })
+        win.CSS.highlights.set(name, new win.Highlight(...ranges))
+        let style = doc.getElementById('lector-letters')
+        if (!style) {
+            style = doc.createElement('style')
+            style.id = 'lector-letters'
+            ;(doc.head ?? doc.documentElement).append(style)
+        }
+        const css = `::highlight(${name}) { color: ${look.color}; text-shadow: ${look.glow}; }`
+        if (style.textContent !== css) style.textContent = css
+        this.#lettersDoc = doc
+        return 'dom'
     }
 
     // Changes every time the visible page changes.

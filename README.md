@@ -46,6 +46,9 @@ Los libros no se suben a ningún lado: se abren desde el teléfono.
   `↓`/`↑` siguen moviendo de a una palabra. Solo en modo *Ajustar a línea*.
 - **⚙ Opciones**: oculta o muestra la barra de opciones de la guía para dejar más espacio al texto.
 - **☰ Índice** (`I`): lista de capítulos o secciones del documento; un clic lleva a esa parte y la sección actual aparece marcada.
+- **Estilo**: *Zona* pinta un rectángulo detrás del texto; *Letras de color* pinta las letras
+  mismas del color elegido, con un brillo alrededor (la **Intensidad** regula el brillo). En tema
+  claro, los colores muy claros se oscurecen lo justo para que se puedan leer.
 - **Seguir puntero**, **color** e **intensidad** del resaltado, y **tema** claro / sepia / oscuro.
 
 Los ajustes y la última posición de cada libro se guardan en el navegador.

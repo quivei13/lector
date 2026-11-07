@@ -448,6 +448,53 @@ export class PdfReader extends EventTarget {
         return `${Math.round(this.#scale * 100)}%`
     }
 
+    // "Letras de color": PDF text is pixels, so the letters inside `rect` are
+    // copied from the page canvas and redrawn in the chosen colour, over a
+    // page-coloured background that hides the original ink.
+    #letters = { key: null, el: null }
+
+    paintLetters(target, look, rect) {
+        if (!target) return null
+        const p = this.#pages[target.cursor.page]
+        const source = p?.el.querySelector('canvas')
+        if (!source || !rect) return null
+        const pr = p.el.getBoundingClientRect()
+        const k = source.width / pr.width
+        const sx = Math.max(0, Math.floor((rect.left - pr.left) * k))
+        const sy = Math.max(0, Math.floor((rect.top - pr.top) * k))
+        const sw = Math.min(source.width - sx, Math.ceil((rect.right - rect.left) * k))
+        const sh = Math.min(source.height - sy, Math.ceil((rect.bottom - rect.top) * k))
+        if (sw <= 0 || sh <= 0) return null
+
+        const key = [target.cursor.page, target.cursor.line, target.count, target.word,
+            sx, sy, sw, sh, source.width, look.color, look.glowPx].join()
+        if (this.#letters.key === key) return this.#letters.el
+
+        const pixels = source.getContext('2d').getImageData(sx, sy, sw, sh).data
+        const out = new ImageData(sw, sh)
+        const [r, g, b] = look.rgb
+        for (let i = 0; i < pixels.length; i += 4) {
+            const lum = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]
+            out.data[i] = r
+            out.data[i + 1] = g
+            out.data[i + 2] = b
+            out.data[i + 3] = clamp((250 - lum) / 200, 0, 1) * 255
+        }
+        const canvas = document.createElement('canvas')
+        canvas.width = sw
+        canvas.height = sh
+        canvas.getContext('2d').putImageData(out, 0, 0)
+        canvas.style.filter = look.glowPx ? `drop-shadow(0 0 ${look.glowPx}px ${look.glowColor})` : ''
+
+        // The background goes through the same filter as the page (dark and
+        // sepia themes), so it matches the page around it exactly.
+        const el = document.createElement('div')
+        el.className = 'pdf-letters'
+        el.append(Object.assign(document.createElement('div'), { className: 'pdf-letters-bg' }), canvas)
+        this.#letters = { key, el }
+        return el
+    }
+
     pageOf(cursor) {
         return cursor?.page ?? null
     }

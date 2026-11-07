@@ -299,6 +299,18 @@ body.options-hidden .guide-bar { display: none; }
 .guide-layer.free .guide-handle { display: block; }
 .guide-layer.free .guide-band { border-radius: 0; }
 
+/* Coloured letters jump with the words, so the band does not slide. */
+.guide-layer.letters .guide-band { transition: none; }
+
+.pdf-letters { position: absolute; }
+.pdf-letters canvas, .pdf-letters-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.pdf-letters-bg { background: #fff; filter: var(--pdf-filter); }
+
 /* ---- table of contents ---- */
 
 .toc-backdrop {
