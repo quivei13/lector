@@ -3,6 +3,8 @@ import { ReadingGuide } from './guide/readingGuide.js'
 import { setupControls } from './guide/controls.js'
 import { setupToolbar } from './ui/toolbar.js'
 import { setupToc } from './ui/toc.js'
+import { setupLibrary } from './ui/library.js'
+import { bookId, saveBook, updateBook, getBookFile, thumbnail } from './library.js'
 
 const $ = id => document.getElementById(id)
 const area = $('reader-area')
@@ -11,6 +13,8 @@ const help = $('help')
 
 let reader = null
 let currentFile = null
+let currentBookId = null
+let currentProgress = null
 const getReader = () => reader
 
 const guide = new ReadingGuide($('guide-layer'))
@@ -32,8 +36,9 @@ const openFile = () => fileInput.click()
 const toggleHelp = () => help.open ? help.close() : help.showModal()
 const closeHelp = () => help.open && help.close()
 
-const toolbar = setupToolbar({ getReader, openFile, toggleHelp })
+const toolbar = setupToolbar({ getReader, openFile, toggleHelp, showLibrary: () => showLibrary() })
 const toc = setupToc()
+const shelf = setupLibrary({ onOpen: id => openFromLibrary(id), onAdd: openFile })
 const controls = setupControls({
     guide,
     getReader,
@@ -41,6 +46,7 @@ const controls = setupControls({
         openFile,
         toggleHelp,
         toggleToc: toc.toggle,
+        showLibrary: () => showLibrary(),
         closePanels: () => { closeHelp(); toc.close() },
     },
 })
@@ -69,17 +75,60 @@ const isPDF = async file => {
     return String.fromCharCode(...head) === '%PDF-'
 }
 
-async function open(file) {
-    if (!file) return
+// Closes the open book, if any, keeping its reading position.
+function closeBook() {
     savePositionNow()
     reader?.destroy()
     reader = null
+    currentFile = null
+    currentBookId = null
+    currentProgress = null
     guide.detach()
     toc.setReader(null)
-
-    $('welcome').hidden = true
-    $('loading').hidden = false
     document.body.classList.remove('has-doc')
+    toolbar.setLocation('')
+}
+
+async function showLibrary() {
+    closeBook()
+    toolbar.setTitle('Biblioteca')
+    $('library').hidden = false
+    await shelf.render()
+}
+
+async function openFromLibrary(id) {
+    const file = await getBookFile(id).catch(() => null)
+    if (file) return open(file)
+    alert('No se encontró el archivo en la biblioteca.')
+    shelf.render()
+}
+
+// Saves the book in the library: the file and its title, author and cover.
+async function remember(file, next) {
+    try {
+        const format = /\.([a-z0-9]+)$/i.exec(file.name)?.[1]?.toUpperCase() ?? (next.kind === 'pdf' ? 'PDF' : '')
+        const { title, author, cover } = await next.describe()
+        const id = await saveBook(file, {
+            title: title || file.name.replace(/\.[^.]+$/, ''),
+            author: author || '',
+            format,
+            lastOpened: Date.now(),
+        })
+        const image = await cover
+        const thumb = image ? await thumbnail(image) : null
+        if (thumb) await updateBook(id, { cover: thumb })
+        return title
+    } catch (e) {
+        console.warn('No se pudo guardar en la biblioteca:', e)
+    }
+}
+
+async function open(file) {
+    if (!file) return
+    closeBook()
+
+    $('library').hidden = true
+    $('loading').hidden = false
 
     try {
         const pdf = await isPDF(file)
@@ -89,6 +138,7 @@ async function open(file) {
 
         next.addEventListener('location', e => {
             toolbar.setLocation(e.detail.label)
+            if (e.detail.fraction != null) currentProgress = e.detail.fraction
             savePositionSoon()
         })
         next.addEventListener('doc', e => controls.listen(e.detail.doc, e.detail.map))
@@ -96,25 +146,24 @@ async function open(file) {
         currentFile = file
         await next.open(file, loadPosition(file))
         reader = next
+        currentBookId = bookId(file)
         document.body.classList.add('has-doc')
-        toolbar.setTitle(next.view?.book?.metadata?.title
-            ? formatTitle(next.view.book.metadata.title) : file.name)
+        toolbar.setTitle(file.name)
         toolbar.updateZoom()
         guide.attach(reader)
         toc.setReader(reader)
+        remember(file, next).then(title => title && reader === next && toolbar.setTitle(title))
     } catch (e) {
         console.error(e)
         area.querySelector('.pdf-viewer, foliate-view')?.remove()
-        $('welcome').hidden = false
         currentFile = null
+        showLibrary()
         alert(`No se pudo abrir “${file.name}”.\n\n${e?.message ?? e}\n\n`
             + 'Los archivos con DRM no se pueden abrir.')
     } finally {
         $('loading').hidden = true
     }
 }
-
-const formatTitle = t => typeof t === 'string' ? t : Object.values(t)[0] ?? ''
 
 fileInput.addEventListener('change', () => {
     open(fileInput.files[0])
@@ -163,10 +212,16 @@ window.addEventListener('drop', e => {
 
 let saveTimer
 const savePositionNow = () => {
-    if (reader && currentFile) savePosition(currentFile, reader.position())
+    if (!reader || !currentFile) return
+    savePosition(currentFile, reader.position())
+    if (currentBookId && currentProgress != null)
+        updateBook(currentBookId, { progress: currentProgress, lastOpened: Date.now() }).catch(() => {})
 }
 const savePositionSoon = () => {
     clearTimeout(saveTimer)
     saveTimer = setTimeout(savePositionNow, 800)
 }
 window.addEventListener('pagehide', savePositionNow)
+
+// Start on the library (unless ?url= is opening a file).
+if (!urlParam) showLibrary()

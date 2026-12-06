@@ -33,9 +33,17 @@ Los libros no se suben a ningún lado: se abren desde el teléfono.
 - **Tocar el texto**: lleva la franja a esa línea o palabra.
 - **Deslizar a los costados**: cambia de página en EPUB y MOBI; en PDF se desplaza con el dedo.
 
+## Biblioteca
+
+La pantalla principal muestra todos los libros y documentos que abriste, con su portada,
+autor y cuánto llevás leído; el último que leíste aparece primero. Tocá uno para seguir
+leyéndolo. Los archivos quedan guardados en el dispositivo (no se suben a ningún lado);
+**✕** quita uno de la biblioteca (pide confirmación). Mientras leés, **‹ Biblioteca** (`B`) vuelve.
+
 ## Guía de lectura
 
-- **Texto resaltado** / **Texto no resaltado**: opacidad de cada parte (0–100 %).
+- **Texto resaltado**: opacidad del texto dentro de la guía (0–100 %).
+- **Texto no resaltado**: opacidad del resto del texto, con **−** / **+** de a 10 %; los bloques muestran el nivel.
 - **Líneas**: cuántas líneas abarca la franja.
 - **Modo**: *Ajustar a línea* (la franja se ajusta a las líneas reales del texto)
   o *Franja libre* (alto fijo; sirve para PDFs escaneados sin texto).
@@ -47,9 +55,9 @@ Los libros no se suben a ningún lado: se abren desde el teléfono.
 - **⚙ Opciones**: oculta o muestra la barra de opciones de la guía para dejar más espacio al texto.
 - **☰ Índice** (`I`): lista de capítulos o secciones del documento; un clic lleva a esa parte y la sección actual aparece marcada.
 - **Estilo**: *Zona* pinta un rectángulo detrás del texto; *Letras de color* pinta las letras
-  mismas del color elegido, con un brillo alrededor (la **Intensidad** regula el brillo). En tema
+  mismas del **Color** elegido (el selector solo aparece con este estilo). En tema
   claro, los colores muy claros se oscurecen lo justo para que se puedan leer.
-- **Seguir puntero**, **color** e **intensidad** del resaltado, y **tema** claro / sepia / oscuro.
+- **Seguir puntero**, y **tema** claro / sepia / oscuro.
 
 Los ajustes y la última posición de cada libro se guardan en el navegador.
 
@@ -67,6 +75,7 @@ Los ajustes y la última posición de cada libro se guardan en el navegador.
 | `Ctrl`/`⌘` + `+` / `-` / `0` | Agrandar / achicar la letra (zoom en PDF) / tamaño original |
 | `G` · `M` · `F` · `W` | Guía sí/no · modo · seguir puntero · palabra por palabra |
 | `I` | Mostrar / ocultar el índice de contenido |
+| `B` | Volver a la biblioteca |
 | `O` · `?` | Abrir archivo · ayuda |
 
 ### Mouse

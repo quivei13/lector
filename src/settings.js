@@ -16,7 +16,6 @@ export const DEFAULTS = {
     dimOpacity: 0.35,          // opacidad del texto fuera de la franja (0–1)
     linesPerBand: 1,
     tintColor: '#ffd84d',
-    tintStrength: 0.28,
     highlightStyle: 'band',    // 'band' (zona) | 'letters' (letras de color)
     freeHeight: 44,            // alto de la franja en modo libre (px)
     followMouse: true,
@@ -63,3 +62,6 @@ export const loadPosition = file => read(posKey(file), null)
 export const savePosition = (file, pos) => write(posKey(file), pos)
 
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x))
+
+// One 10 % step up or down, landing on a multiple of 10 %.
+export const stepTenth = (value, dir) => clamp(Math.round(value * 10) + dir, 0, 10) / 10

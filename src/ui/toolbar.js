@@ -1,6 +1,6 @@
 // Two-way binding between the toolbar controls and the settings.
 
-import { settings, setSetting, onSettingChange } from '../settings.js'
+import { settings, setSetting, onSettingChange, stepTenth } from '../settings.js'
 
 const $ = id => document.getElementById(id)
 const pct = x => `${Math.round(x * 100)}%`
@@ -9,7 +9,6 @@ const pct = x => `${Math.round(x * 100)}%`
 const bindings = [
     ['guide-enabled', 'guideEnabled', el => el.checked, (el, v) => el.checked = v],
     ['hl-opacity', 'highlightOpacity', el => el.value / 100, (el, v) => el.value = Math.round(v * 100), 'hl-value', pct],
-    ['dim-opacity', 'dimOpacity', el => el.value / 100, (el, v) => el.value = Math.round(v * 100), 'dim-value', pct],
     ['lines', 'linesPerBand', el => +el.value, (el, v) => el.value = v, 'lines-value', String],
     ['mode', 'mode', el => el.value, (el, v) => el.value = v],
     ['follow-mouse', 'followMouse', el => el.checked, (el, v) => el.checked = v],
@@ -17,11 +16,10 @@ const bindings = [
     ['wpm', 'wordsPerMinute', el => +el.value, (el, v) => el.value = v, 'wpm-value', v => `${v} p/min`],
     ['tint-color', 'tintColor', el => el.value, (el, v) => el.value = v],
     ['highlight-style', 'highlightStyle', el => el.value, (el, v) => el.value = v],
-    ['tint-strength', 'tintStrength', el => el.value / 100, (el, v) => el.value = Math.round(v * 100), 'tint-value', pct],
     ['theme', 'theme', el => el.value, (el, v) => el.value = v],
 ]
 
-export function setupToolbar({ getReader, openFile, toggleHelp }) {
+export function setupToolbar({ getReader, openFile, toggleHelp, showLibrary }) {
     for (const [id, key, read, write, outId, label] of bindings) {
         const el = $(id)
         const sync = () => {
@@ -42,8 +40,29 @@ export function setupToolbar({ getReader, openFile, toggleHelp }) {
     syncLinesState()
     onSettingChange(k => (k === 'mode' || k === 'wordMode') && syncLinesState())
 
+    // Text outside the guide: − / + in 10 % steps, shown as ten blocks.
+    const blocks = Array.from({ length: 10 }, () => document.createElement('i'))
+    $('dim-blocks').append(...blocks)
+    const syncDim = () => {
+        const v = settings.dimOpacity
+        const filled = Math.round(v * 10)
+        blocks.forEach((b, i) => b.classList.toggle('on', i < filled))
+        $('dim-value').textContent = pct(v)
+        $('dim-down').disabled = v <= 0
+        $('dim-up').disabled = v >= 1
+    }
+    syncDim()
+    onSettingChange(k => k === 'dimOpacity' && syncDim())
+    $('dim-down').addEventListener('click', () => setSetting('dimOpacity', stepTenth(settings.dimOpacity, -1)))
+    $('dim-up').addEventListener('click', () => setSetting('dimOpacity', stepTenth(settings.dimOpacity, 1)))
+
+    // The colour only matters for "Letras de color".
+    const syncStyle = () => document.body.classList.toggle('style-letters', settings.highlightStyle === 'letters')
+    syncStyle()
+    onSettingChange(k => k === 'highlightStyle' && syncStyle())
+
     $('open-btn').addEventListener('click', openFile)
-    $('welcome-open').addEventListener('click', openFile)
+    $('library-btn').addEventListener('click', showLibrary)
     $('help-btn').addEventListener('click', toggleHelp)
 
     // Hide the guide options bar to leave more room for the text.

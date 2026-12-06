@@ -17,11 +17,12 @@
 <body>
     <div class="bars">
     <header class="bar" id="top-bar">
-        <button id="open-btn" class="primary" title="Abrir archivo (O)">Abrir</button>
+        <button id="open-btn" class="primary no-doc-only" title="Abrir archivo (O)">Abrir</button>
+        <button id="library-btn" data-needs-doc title="Volver a la biblioteca (B)" aria-label="Volver a la biblioteca">‹<span class="wide-only"> Biblioteca</span></button>
         <input id="file-input" type="file" hidden
             accept=".pdf,.epub,.mobi,.azw,.azw3,.kf8,.prc,.fb2,.fbz,.cbz,application/pdf,application/epub+zip">
         <button id="toc-btn" data-needs-doc title="Índice de contenido (I)" aria-controls="toc">☰ Índice</button>
-        <span id="doc-title" class="doc-title">Ningún archivo abierto</span>
+        <span id="doc-title" class="doc-title">Biblioteca</span>
 
         <div class="group" data-needs-doc>
             <button id="prev-btn" title="Página anterior (←)" aria-label="Página anterior">‹</button>
@@ -56,10 +57,14 @@
             <span>Texto resaltado <output id="hl-value"></output></span>
             <input type="range" id="hl-opacity" min="0" max="100" step="1">
         </label>
-        <label class="slider">
-            <span>Texto no resaltado <output id="dim-value"></output></span>
-            <input type="range" id="dim-opacity" min="0" max="100" step="1">
-        </label>
+        <div class="stepper" role="group" aria-labelledby="dim-label">
+            <span id="dim-label">Texto no resaltado <output id="dim-value"></output></span>
+            <div class="stepper-row">
+                <button type="button" id="dim-down" aria-label="Bajar 10 % la opacidad del texto no resaltado">−</button>
+                <span class="blocks" id="dim-blocks" aria-hidden="true"></span>
+                <button type="button" id="dim-up" aria-label="Subir 10 % la opacidad del texto no resaltado">+</button>
+            </div>
+        </div>
         <label class="slider small">
             <span>Líneas <output id="lines-value"></output></span>
             <input type="range" id="lines" min="1" max="6" step="1">
@@ -90,26 +95,28 @@
                 <option value="letters">Letras de color</option>
             </select>
         </label>
-        <label class="group color">
+        <label class="group color letters-only">
             <span class="muted">Color</span>
             <input type="color" id="tint-color">
-        </label>
-        <label class="slider small">
-            <span>Intensidad <output id="tint-value"></output></span>
-            <input type="range" id="tint-strength" min="0" max="70" step="1">
         </label>
     </section>
     </div>
 
     <main id="reader-area">
-        <div id="welcome" class="welcome">
-            <div class="drop">
-                <h1>Lector con guía de lectura</h1>
-                <p><span class="fine-pointer">Arrastrá un archivo <strong>PDF, EPUB o MOBI</strong> aquí, o</span><span class="coarse-pointer">Abrí un archivo <strong>PDF, EPUB o MOBI</strong></span></p>
-                <button id="welcome-open" class="primary">Elegir archivo</button>
-                <p class="muted small-text">El archivo se abre en tu navegador; no se sube a ningún servidor.</p>
+        <section id="library" class="library" aria-labelledby="library-title" hidden>
+            <div class="library-head">
+                <h1 id="library-title">Biblioteca</h1>
+                <button id="library-add" type="button" class="primary">+ Agregar</button>
             </div>
-        </div>
+            <p class="muted small-text">Tus libros quedan guardados en este dispositivo; no se suben a ningún servidor.<span class="fine-pointer"> También podés arrastrarlos a la ventana.</span></p>
+            <ul id="shelf" class="shelf"></ul>
+            <div id="library-empty" class="library-empty" hidden>
+                <p>Tu biblioteca está vacía.</p>
+                <p class="muted">Agregá un <strong>PDF, EPUB o MOBI</strong> y quedará acá para abrirlo cuando quieras.</p>
+                <button id="library-empty-add" type="button" class="primary">Elegir archivo</button>
+            </div>
+            <p id="library-unavailable" class="library-empty" hidden>Este navegador no permite guardar libros (¿navegación privada?). Podés abrirlos igual con <strong>+ Agregar</strong>, pero no quedarán guardados.</p>
+        </section>
         <div id="loading" class="loading" hidden>Abriendo…</div>
         <div id="toc-backdrop" class="toc-backdrop" hidden></div>
         <aside id="toc" class="toc" hidden aria-label="Índice de contenido">
@@ -153,6 +160,7 @@
             <tr><td><kbd>W</kbd></td><td>Palabra por palabra: las palabras avanzan solas (velocidad ajustable)</td></tr>
             <tr><td><kbd>Espacio</kbd> / <kbd>P</kbd></td><td>En palabra por palabra: reproducir / pausar (si no, <kbd>Espacio</kbd> cambia de página)</td></tr>
             <tr><td><kbd>I</kbd></td><td>Mostrar / ocultar el índice de contenido</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Volver a la biblioteca</td></tr>
             <tr><td><kbd>O</kbd></td><td>Abrir archivo</td></tr>
         </table>
         <h2>Mouse</h2>

@@ -467,7 +467,7 @@ export class PdfReader extends EventTarget {
         if (sw <= 0 || sh <= 0) return null
 
         const key = [target.cursor.page, target.cursor.line, target.count, target.word,
-            sx, sy, sw, sh, source.width, look.color, look.glowPx].join()
+            sx, sy, sw, sh, source.width, look.color].join()
         if (this.#letters.key === key) return this.#letters.el
 
         const pixels = source.getContext('2d').getImageData(sx, sy, sw, sh).data
@@ -484,7 +484,6 @@ export class PdfReader extends EventTarget {
         canvas.width = sw
         canvas.height = sh
         canvas.getContext('2d').putImageData(out, 0, 0)
-        canvas.style.filter = look.glowPx ? `drop-shadow(0 0 ${look.glowPx}px ${look.glowColor})` : ''
 
         // The background goes through the same filter as the page (dark and
         // sepia themes), so it matches the page around it exactly.
@@ -493,6 +492,21 @@ export class PdfReader extends EventTarget {
         el.append(Object.assign(document.createElement('div'), { className: 'pdf-letters-bg' }), canvas)
         this.#letters = { key, el }
         return el
+    }
+
+    // For the library: title and author from the PDF, the first page as cover.
+    async describe() {
+        const info = (await this.doc.getMetadata().catch(() => null))?.info ?? {}
+        const cover = (async () => {
+            const page = await this.doc.getPage(1)
+            const viewport = page.getViewport({ scale: 300 / page.getViewport({ scale: 1 }).width })
+            const canvas = document.createElement('canvas')
+            canvas.width = Math.floor(viewport.width)
+            canvas.height = Math.floor(viewport.height)
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
+            return canvas
+        })().catch(() => null)
+        return { title: info.Title?.trim(), author: info.Author?.trim(), cover }
     }
 
     pageOf(cursor) {
@@ -515,8 +529,12 @@ export class PdfReader extends EventTarget {
     #emitLocation() {
         if (!this.#pages.length) return
         const i = this.#currentPageIndex()
+        const { page, offset } = this.position()
         this.dispatchEvent(new CustomEvent('location', {
-            detail: { label: `Página ${i + 1} / ${this.#pages.length}` },
+            detail: {
+                label: `Página ${i + 1} / ${this.#pages.length}`,
+                fraction: Math.min(1, (page + Math.min(offset, 1)) / this.#pages.length),
+            },
         }))
     }
 

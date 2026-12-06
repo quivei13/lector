@@ -23,7 +23,7 @@ const luminance = rgb => {
 
 // "Letras de color" must stay readable: a light colour is darkened on a light
 // page (and a dark one lightened on a dark page) until it reaches a 4.5:1
-// contrast with the page. The glow keeps the colour exactly as chosen.
+// contrast with the page.
 const readableRgb = (hex, pageBg) => {
     let rgb = hexToRgb(hex)
     const bg = luminance(hexToRgb(pageBg))
@@ -315,10 +315,8 @@ export class ReadingGuide {
         band.style.boxShadow = `0 0 0 200vmax ${rgba(pageBg, 1 - s.dimOpacity)}`
         const letters = s.highlightStyle === 'letters' && s.mode === 'snap' && this.#paintLetters(rect, area, pageBg)
         if (!letters) this.#clearLetters()
-        // With coloured letters the band only keeps the veil for the
-        // highlighted text's opacity; otherwise it is also tinted.
-        const tint = rgba(s.tintColor, letters ? 0 : s.tintStrength)
-        band.style.background = `linear-gradient(${tint}, ${tint}), ${rgba(pageBg, 1 - s.highlightOpacity)}`
+        // The band itself only carries the veil for the highlighted text's opacity.
+        band.style.background = rgba(pageBg, 1 - s.highlightOpacity)
         layer.classList.toggle('free', s.mode === 'free')
         layer.classList.toggle('letters', !!letters)
     }
@@ -326,14 +324,7 @@ export class ReadingGuide {
     #paintLetters(rect, area, pageBg) {
         const s = settings
         const rgb = readableRgb(s.tintColor, pageBg)
-        const glow = clamp(s.tintStrength * 2, 0, 1)
-        const look = {
-            rgb,
-            color: `rgb(${rgb.join(', ')})`,
-            glow: glow ? `0 0 ${(0.12 + 0.3 * glow).toFixed(2)}em ${rgba(s.tintColor, glow)}` : 'none',
-            glowPx: Math.round(2 + 6 * glow) * (glow > 0),
-            glowColor: rgba(s.tintColor, glow),
-        }
+        const look = { rgb, color: `rgb(${rgb.join(', ')})` }
         const wordMode = this.#wordMode()
         const target = {
             cursor: this.cursor,

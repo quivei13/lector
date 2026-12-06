@@ -168,7 +168,7 @@ export class BookReader extends EventTarget {
         const pct = Math.round((detail.fraction ?? 0) * 100)
         const loc = detail.location
         const label = loc ? `Ubicación ${loc.current + 1} / ${loc.total} · ${pct}%` : `${pct}%`
-        this.dispatchEvent(new CustomEvent('location', { detail: { label } }))
+        this.dispatchEvent(new CustomEvent('location', { detail: { label, fraction: detail.fraction } }))
         if (this.#navigating) return
         this.#refreshSoon(true)
     }
@@ -370,10 +370,22 @@ export class BookReader extends EventTarget {
             style.id = 'lector-letters'
             ;(doc.head ?? doc.documentElement).append(style)
         }
-        const css = `::highlight(${name}) { color: ${look.color}; text-shadow: ${look.glow}; }`
+        const css = `::highlight(${name}) { color: ${look.color}; }`
         if (style.textContent !== css) style.textContent = css
         this.#lettersDoc = doc
         return 'dom'
+    }
+
+    // For the library: title, author and cover from the book's metadata.
+    async describe() {
+        const book = this.view.book
+        const text = x => typeof x === 'string' ? x
+            : x?.name ? text(x.name)
+            : x && typeof x === 'object' ? text(Object.values(x)[0])
+            : ''
+        const author = [book.metadata?.author].flat().filter(Boolean).map(text).filter(Boolean).join(', ')
+        const cover = Promise.resolve().then(() => book.getCover?.()).catch(() => null)
+        return { title: text(book.metadata?.title).trim(), author, cover }
     }
 
     // Changes every time the visible page changes.

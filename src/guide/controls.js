@@ -1,7 +1,7 @@
 // Keyboard and mouse control of the reading guide. Listeners are attached to
 // the main document and to every book iframe document the reader loads.
 
-import { settings, setSetting, onSettingChange, clamp } from '../settings.js'
+import { settings, setSetting, onSettingChange, clamp, stepTenth } from '../settings.js'
 
 const isTyping = el => el?.closest?.('input, select, textarea, [contenteditable="true"]')
 
@@ -32,6 +32,7 @@ export function setupControls({ guide, getReader, actions }) {
             switch (e.key) {
                 case '?': actions.toggleHelp(); return true
                 case 'i': case 'I': if (!reader) return false; actions.toggleToc(); return true
+                case 'b': case 'B': if (!reader) return false; actions.showLibrary(); return true
                 case 'o': case 'O': actions.openFile(); return true
             }
             if (!reader) return false
@@ -63,8 +64,8 @@ export function setupControls({ guide, getReader, actions }) {
                     if (settings.mode === 'free') step('freeHeight', -8, 16, 400)
                     else step('linesPerBand', -1, 1, 6)
                     return true
-                case '[': step('dimOpacity', -0.05, 0, 1); return true
-                case ']': step('dimOpacity', 0.05, 0, 1); return true
+                case '[': setSetting('dimOpacity', stepTenth(settings.dimOpacity, -1)); return true
+                case ']': setSetting('dimOpacity', stepTenth(settings.dimOpacity, 1)); return true
                 case '{': step('highlightOpacity', -0.05, 0, 1); return true
                 case '}': step('highlightOpacity', 0.05, 0, 1); return true
                 case 'g': case 'G': setSetting('guideEnabled', !settings.guideEnabled); return true
