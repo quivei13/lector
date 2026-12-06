@@ -4,7 +4,9 @@ import { setupControls } from './guide/controls.js'
 import { setupToolbar } from './ui/toolbar.js'
 import { setupToc } from './ui/toc.js'
 import { setupLibrary } from './ui/library.js'
-import { bookId, saveBook, updateBook, getBookFile, thumbnail } from './library.js'
+import { bookId, saveBook, updateBook, getBookFile, listBooks, thumbnail } from './library.js'
+import * as sync from './sync.js'
+import { setupSync } from './ui/sync.js'
 
 const $ = id => document.getElementById(id)
 const area = $('reader-area')
@@ -15,6 +17,8 @@ let reader = null
 let currentFile = null
 let currentBookId = null
 let currentProgress = null
+let currentTitle = ''
+let lastSavedAt = 0
 const getReader = () => reader
 
 const guide = new ReadingGuide($('guide-layer'))
@@ -39,6 +43,26 @@ const closeHelp = () => help.open && help.close()
 const toolbar = setupToolbar({ getReader, openFile, toggleHelp, showLibrary: () => showLibrary() })
 const toc = setupToc()
 const shelf = setupLibrary({ onOpen: id => openFromLibrary(id), onAdd: openFile })
+setupSync()
+
+// ---- notices -------------------------------------------------------------------
+
+let toastTimer = 0
+const toast = (message, action) => {
+    $('toast-text').textContent = message
+    const button = $('toast-action')
+    button.hidden = !action
+    button.onclick = () => {
+        $('toast').hidden = true
+        action?.run()
+    }
+    if (action) button.textContent = action.label
+    $('toast').hidden = false
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => $('toast').hidden = true, action ? 15000 : 6000)
+}
+$('toast-close').addEventListener('click', () => $('toast').hidden = true)
+const percent = x => x == null ? '' : ` (${Math.round(x * 100)} %)`
 const controls = setupControls({
     guide,
     getReader,
@@ -83,6 +107,7 @@ function closeBook() {
     currentFile = null
     currentBookId = null
     currentProgress = null
+    currentTitle = ''
     guide.detach()
     toc.setReader(null)
     document.body.classList.remove('has-doc')
@@ -94,6 +119,19 @@ async function showLibrary() {
     toolbar.setTitle('Biblioteca')
     $('library').hidden = false
     await shelf.render()
+    // Progress read on other devices shows on the shelf too.
+    const remote = await sync.getAll()
+    if (!remote || reader) return
+    const books = await listBooks().catch(() => [])
+    let changed = false
+    for (const book of books) {
+        const r = remote[book.id]
+        if (r && r.device !== sync.deviceId && r.updatedAt > (book.lastOpened ?? 0)) {
+            await updateBook(book.id, { progress: r.progress ?? book.progress, lastOpened: r.updatedAt })
+            changed = true
+        }
+    }
+    if (changed && !reader) shelf.render()
 }
 
 async function openFromLibrary(id) {
@@ -143,16 +181,26 @@ async function open(file) {
         })
         next.addEventListener('doc', e => controls.listen(e.detail.doc, e.detail.map))
 
+        // Start from the most recent position: this device's or a synced one.
+        const local = loadPosition(file)
+        const remote = (await sync.getAll(2500))?.[bookId(file)]
+        const useRemote = remote?.pos && remote.updatedAt > (local?.at ?? 0)
         currentFile = file
-        await next.open(file, loadPosition(file))
+        await next.open(file, useRemote ? remote.pos : local)
         reader = next
         currentBookId = bookId(file)
+        lastSavedAt = Math.max(local?.at ?? 0, useRemote ? remote.updatedAt : 0)
+        if (useRemote && remote.device !== sync.deviceId)
+            toast(`Seguís donde ibas en tu ${remote.deviceName}${percent(remote.progress)}.`)
         document.body.classList.add('has-doc')
         toolbar.setTitle(file.name)
         toolbar.updateZoom()
         guide.attach(reader)
         toc.setReader(reader)
-        remember(file, next).then(title => title && reader === next && toolbar.setTitle(title))
+        currentTitle = file.name
+        remember(file, next).then(title => {
+            if (title && reader === next) toolbar.setTitle(currentTitle = title)
+        })
     } catch (e) {
         console.error(e)
         area.querySelector('.pdf-viewer, foliate-view')?.remove()
@@ -213,15 +261,40 @@ window.addEventListener('drop', e => {
 let saveTimer
 const savePositionNow = () => {
     if (!reader || !currentFile) return
-    savePosition(currentFile, reader.position())
+    const pos = reader.position()
+    lastSavedAt = Date.now()
+    savePosition(currentFile, { ...pos, at: lastSavedAt })
     if (currentBookId && currentProgress != null)
-        updateBook(currentBookId, { progress: currentProgress, lastOpened: Date.now() }).catch(() => {})
+        updateBook(currentBookId, { progress: currentProgress, lastOpened: lastSavedAt }).catch(() => {})
+    sync.record(currentBookId, { pos, progress: currentProgress, title: currentTitle })
 }
 const savePositionSoon = () => {
     clearTimeout(saveTimer)
     saveTimer = setTimeout(savePositionNow, 800)
 }
-window.addEventListener('pagehide', savePositionNow)
+window.addEventListener('pagehide', () => {
+    savePositionNow()
+    sync.flush({ keepalive: true })
+})
+
+// Leaving the app sends the position; coming back checks whether the book
+// was read further on another device meanwhile.
+document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) {
+        savePositionNow()
+        sync.flush({ keepalive: true })
+        return
+    }
+    const r = reader
+    const id = currentBookId
+    if (!r || !id) return
+    const remote = (await sync.getAll())?.[id]
+    if (!remote?.pos || reader !== r || remote.device === sync.deviceId || remote.updatedAt <= lastSavedAt) return
+    toast(`En tu ${remote.deviceName} seguiste leyendo este libro${percent(remote.progress)}.`, {
+        label: 'Ir ahí',
+        run: () => reader === r && r.goToPosition(remote.pos),
+    })
+})
 
 // Start on the library (unless ?url= is opening a file).
 if (!urlParam) showLibrary()

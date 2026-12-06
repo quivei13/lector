@@ -520,6 +520,12 @@ export class PdfReader extends EventTarget {
         return { page: i, offset: Math.max(0, offset) }
     }
 
+    goToPosition(pos) {
+        if (pos?.page == null) return
+        this.#scrollToPage(pos.page, pos.offset ?? 0)
+        this.#emit('relocate')
+    }
+
     #scrollToPage(i, offset = 0) {
         const p = this.#pages[i]
         if (!p) return

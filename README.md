@@ -41,6 +41,15 @@ autor y cuánto llevás leído; el último que leíste aparece primero. Tocá un
 leyéndolo. Los archivos quedan guardados en el dispositivo (no se suben a ningún lado);
 **✕** quita uno de la biblioteca (pide confirmación). Mientras leés, **‹ Biblioteca** (`B`) vuelve.
 
+## Sincronizar entre dispositivos
+
+En **⚙ → Sincronizar entre dispositivos** conectás tu cuenta de GitHub con un token que solo
+tenga el permiso **gist**. Desde ahí, por dónde vas en cada libro se guarda en un gist secreto
+de tu cuenta: al abrir el libro en otro dispositivo seguís donde lo dejaste, y si volvés a la app
+después de leer en otro lado, te ofrece ir a esa posición. Sin conexión se sigue leyendo normal y
+la posición se envía cuando vuelve internet. No se sincronizan los libros (cada dispositivo
+necesita el mismo archivo) ni la configuración, que es propia de cada dispositivo.
+
 ## Guía de lectura
 
 - **Texto resaltado** / **Texto no resaltado**: opacidad del texto dentro y fuera de la guía,

@@ -43,6 +43,13 @@
                 <option value="dark">Oscuro</option>
             </select>
         </label>
+        <div class="opt opt-wide always" role="group" aria-labelledby="sync-label">
+            <span class="opt-label" id="sync-label">Sincronizar entre dispositivos</span>
+            <div class="opt-row">
+                <span id="sync-status" class="sync-status" role="status">Desactivada</span>
+                <button type="button" id="sync-btn">Conectar</button>
+            </div>
+        </div>
         <div class="opt" role="group" aria-labelledby="zoom-name" data-needs-doc>
             <span class="opt-label" id="zoom-name">Letra</span>
             <div class="opt-row">
@@ -151,6 +158,33 @@
     </div>
 
     <div id="drop-overlay" class="drop-overlay" hidden>Soltá el archivo para abrirlo</div>
+
+    <div id="toast" class="toast" role="status" hidden>
+        <span id="toast-text"></span>
+        <button type="button" id="toast-action" class="primary" hidden></button>
+        <button type="button" id="toast-close" aria-label="Cerrar aviso">✕</button>
+    </div>
+
+    <dialog id="sync-dialog" aria-labelledby="sync-title">
+        <h2 id="sync-title">Sincronizar entre dispositivos</h2>
+        <p>Guarda <strong>por dónde vas en cada libro</strong> en un gist secreto de tu cuenta de GitHub, para que al abrir el libro en otro dispositivo sigas donde lo dejaste. No se sincronizan los libros ni la configuración.</p>
+        <ol>
+            <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Lector%20sincronizar" target="_blank" rel="noopener">Creá un token</a> con la casilla <strong>gist</strong> (solo esa).</li>
+            <li>Pegalo acá. En tus otros dispositivos podés usar el mismo token.</li>
+        </ol>
+        <form id="sync-form">
+            <label class="field">
+                <span>Token de GitHub</span>
+                <input type="password" id="sync-token" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…">
+            </label>
+            <p id="sync-error" class="sync-error" role="alert" hidden></p>
+            <p class="muted small-text">El token queda guardado solo en este dispositivo.</p>
+            <div class="dialog-actions">
+                <button type="button" id="sync-cancel">Cancelar</button>
+                <button type="submit" class="primary">Conectar</button>
+            </div>
+        </form>
+    </dialog>
 
     <dialog id="help">
         <h2>Atajos</h2>

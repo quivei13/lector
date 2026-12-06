@@ -396,4 +396,8 @@ export class BookReader extends EventTarget {
     position() {
         return { cfi: this.lastLocation?.cfi }
     }
+
+    async goToPosition(pos) {
+        if (pos?.cfi) await this.view.goTo(pos.cfi)
+    }
 }

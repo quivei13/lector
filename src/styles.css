@@ -457,6 +457,47 @@ body.has-doc .no-doc-only { display: none; }
 }
 .pdf-letters-bg { background: #fff; filter: var(--pdf-filter); }
 
+/* ---- sync and notices ---- */
+
+.sync-status { flex: 1; min-width: 0; font-size: 13px; }
+.sync-error { color: #e5484d; }
+button.danger { background: #c62828; border-color: #c62828; color: #fff; }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
+.field input {
+    font: 16px ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 8px 10px;
+    border: 1px solid var(--bar-border);
+    border-radius: 8px;
+    background: var(--control-bg);
+    color: var(--fg);
+}
+dialog ol { padding-left: 20px; margin: 0 0 8px; }
+dialog ol li { margin-bottom: 4px; }
+dialog a { color: var(--accent); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+.toast {
+    position: fixed;
+    left: 50%;
+    top: calc(64px + env(safe-area-inset-top));
+    transform: translateX(-50%);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 10px 10px 10px 16px;
+    border: 1px solid var(--bar-border);
+    border-radius: 12px;
+    background: var(--bar-bg);
+    color: var(--fg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    font-size: 14px;
+}
+.toast #toast-close { flex: none; width: 32px; padding: 0; background: none; border-color: transparent; }
+
 /* ---- table of contents ---- */
 
 .toc-backdrop {
@@ -545,6 +586,8 @@ dialog table { border-collapse: collapse; margin-bottom: 16px; }
 dialog td { padding: 4px 12px 4px 0; vertical-align: top; }
 dialog ul { padding-left: 18px; margin: 0 0 16px; }
 dialog form { text-align: right; }
+dialog #sync-form { text-align: left; }
+#sync-dialog { max-width: min(480px, calc(100vw - 32px)); }
 
 /* ---- touch controls ---- */
 
