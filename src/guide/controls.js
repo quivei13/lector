@@ -67,8 +67,8 @@ export function setupControls({ guide, getReader, actions }) {
                     return true
                 case '[': setSetting('dimOpacity', stepTenth(settings.dimOpacity, -1)); return true
                 case ']': setSetting('dimOpacity', stepTenth(settings.dimOpacity, 1)); return true
-                case '{': step('highlightOpacity', -0.05, 0, 1); return true
-                case '}': step('highlightOpacity', 0.05, 0, 1); return true
+                case '{': setSetting('highlightOpacity', stepTenth(settings.highlightOpacity, -1)); return true
+                case '}': setSetting('highlightOpacity', stepTenth(settings.highlightOpacity, 1)); return true
                 case 'g': case 'G': setSetting('guideEnabled', !settings.guideEnabled); return true
                 case 'm': case 'M': setSetting('mode', settings.mode === 'snap' ? 'free' : 'snap'); return true
                 case 'f': case 'F': setSetting('followMouse', !settings.followMouse); return true

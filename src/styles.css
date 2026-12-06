@@ -592,8 +592,59 @@ dialog form { text-align: right; }
 body:not(.word-mode) .word-only { display: none; }
 body:not(.style-letters) .letters-only { display: none; }
 
-.stepper { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-.stepper output { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* ---- options: every setting in its own card ---- */
+
+.guide-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    grid-auto-flow: row dense; /* small cards fill the gaps the wide ones leave */
+    align-items: stretch;
+    gap: 10px;
+}
+
+.opt {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--bar-border);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--fg) 4%, var(--bar-bg));
+}
+
+/* The two block steppers need two columns. */
+.opt-wide { grid-column: span 2; }
+
+.opt-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.opt-label output {
+    margin-left: 4px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.opt select { width: 100%; }
+.opt input[type="range"] { width: 100%; accent-color: var(--accent); }
+.opt-row { display: flex; align-items: center; gap: 8px; }
+.opt-row #zoom-label { flex: 1; min-width: 0; padding: 4px 0; }
+.opt-row .font-btn { flex: none; width: 44px; padding: 0; }
+
+/* On / off settings: the label on the left, the switch on the right. */
+.opt-switch {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+.opt-switch .opt-label { font-size: 14px; color: var(--fg); font-weight: 500; }
+.opt-switch input { accent-color: var(--accent); width: 20px; height: 20px; flex: none; }
+
 .stepper-row { display: flex; align-items: center; gap: 8px; }
 .stepper-row button { width: 32px; padding: 0; font-size: 16px; }
 .blocks { display: flex; gap: 3px; }
@@ -624,10 +675,10 @@ body:not(.style-letters) .letters-only { display: none; }
     /* Play / pause lives at the bottom, between ← and →. */
     #play-btn { display: none; }
     body.guide-off .touch-controls { display: none; }
-    .fine-pointer, #help-btn, .bar kbd, .switch:has(#follow-mouse) { display: none; }
+    .fine-pointer, #help-btn, .bar kbd, .opt:has(#follow-mouse) { display: none; }
     .coarse-pointer { display: inline; }
     button, select { min-height: 40px; }
-    .slider input { min-height: 28px; }
+    .opt input[type="range"] { min-height: 28px; }
 }
 
 /* ---- phones ---- */
@@ -667,7 +718,7 @@ body:not(.style-letters) .letters-only { display: none; }
         overflow-y: auto;
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
-    .slider { flex: 1 1 calc(50% - 8px); min-width: 130px; }
+    .guide-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .pdf-viewer { padding: 6px; }
     .library { padding: 16px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
     .shelf { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 20px 14px; }

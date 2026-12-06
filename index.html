@@ -35,68 +35,74 @@
     </header>
 
     <section class="bar guide-bar" id="guide-bar" aria-label="Opciones">
-        <label class="group always">
-            <span class="muted">Tema</span>
+        <label class="opt always">
+            <span class="opt-label">Tema</span>
             <select id="theme">
                 <option value="light">Claro</option>
                 <option value="sepia">Sepia</option>
                 <option value="dark">Oscuro</option>
             </select>
         </label>
-        <div class="group" data-needs-doc>
-            <span id="zoom-name" class="muted">Letra</span>
-            <button id="zoom-out" class="font-btn" title="Achicar (Ctrl/⌘ −)" aria-label="Achicar">A−</button>
-            <button id="zoom-label" class="zoom-value" title="Volver al tamaño original (Ctrl/⌘ 0)"></button>
-            <button id="zoom-in" class="font-btn big" title="Agrandar (Ctrl/⌘ +)" aria-label="Agrandar">A+</button>
+        <div class="opt" role="group" aria-labelledby="zoom-name" data-needs-doc>
+            <span class="opt-label" id="zoom-name">Letra</span>
+            <div class="opt-row">
+                <button id="zoom-out" class="font-btn" title="Achicar (Ctrl/⌘ −)" aria-label="Achicar">A−</button>
+                <button id="zoom-label" class="zoom-value" title="Volver al tamaño original (Ctrl/⌘ 0)"></button>
+                <button id="zoom-in" class="font-btn big" title="Agrandar (Ctrl/⌘ +)" aria-label="Agrandar">A+</button>
+            </div>
         </div>
-        <label class="switch">
+        <label class="opt opt-switch">
+            <span class="opt-label">Guía <kbd>G</kbd></span>
             <input type="checkbox" id="guide-enabled">
-            <span>Guía <kbd>G</kbd></span>
         </label>
-        <label class="slider">
-            <span>Texto resaltado <output id="hl-value"></output></span>
-            <input type="range" id="hl-opacity" min="0" max="100" step="1">
-        </label>
-        <div class="stepper" role="group" aria-labelledby="dim-label">
-            <span id="dim-label">Texto no resaltado <output id="dim-value"></output></span>
+        <div class="opt opt-wide" role="group" aria-labelledby="hl-label">
+            <span class="opt-label" id="hl-label">Texto resaltado <output id="hl-value"></output></span>
+            <div class="stepper-row">
+                <button type="button" id="hl-down" aria-label="Bajar 10 % la opacidad del texto resaltado">−</button>
+                <span class="blocks" id="hl-blocks" aria-hidden="true"></span>
+                <button type="button" id="hl-up" aria-label="Subir 10 % la opacidad del texto resaltado">+</button>
+            </div>
+        </div>
+        <div class="opt opt-wide" role="group" aria-labelledby="dim-label">
+            <span class="opt-label" id="dim-label">Texto no resaltado <output id="dim-value"></output></span>
             <div class="stepper-row">
                 <button type="button" id="dim-down" aria-label="Bajar 10 % la opacidad del texto no resaltado">−</button>
                 <span class="blocks" id="dim-blocks" aria-hidden="true"></span>
                 <button type="button" id="dim-up" aria-label="Subir 10 % la opacidad del texto no resaltado">+</button>
             </div>
         </div>
-        <label class="slider small">
-            <span>Líneas <output id="lines-value"></output></span>
+        <label class="opt">
+            <span class="opt-label">Líneas <output id="lines-value"></output></span>
             <input type="range" id="lines" min="1" max="6" step="1">
         </label>
-        <label class="group">
-            <span class="muted">Modo</span>
+        <label class="opt">
+            <span class="opt-label">Modo</span>
             <select id="mode">
                 <option value="snap">Ajustar a línea</option>
                 <option value="free">Franja libre</option>
             </select>
         </label>
-        <label class="switch">
+        <label class="opt opt-switch">
+            <span class="opt-label">Seguir puntero <kbd>F</kbd></span>
             <input type="checkbox" id="follow-mouse">
-            <span>Seguir puntero <kbd>F</kbd></span>
         </label>
-        <label class="switch">
+        <label class="opt opt-switch">
+            <span class="opt-label">Palabra por palabra <kbd>W</kbd></span>
             <input type="checkbox" id="word-mode">
-            <span>Palabra por palabra <kbd>W</kbd></span>
         </label>
-        <label class="slider small word-only">
-            <span>Velocidad <output id="wpm-value"></output></span>
+        <label class="opt word-only">
+            <span class="opt-label">Velocidad <output id="wpm-value"></output></span>
             <input type="range" id="wpm" min="100" max="400" step="10">
         </label>
-        <label class="group">
-            <span class="muted">Estilo</span>
+        <label class="opt">
+            <span class="opt-label">Estilo</span>
             <select id="highlight-style">
                 <option value="band">Zona</option>
                 <option value="letters">Letras de color</option>
             </select>
         </label>
-        <div class="group color letters-only">
-            <span class="muted" id="color-label">Color</span>
+        <div class="opt letters-only">
+            <span class="opt-label" id="color-label">Color</span>
             <button type="button" id="color-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="color-label color-name">
                 <span class="swatch" id="color-current"></span>
                 <span class="visually-hidden" id="color-name"></span>

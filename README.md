@@ -43,8 +43,8 @@ leyéndolo. Los archivos quedan guardados en el dispositivo (no se suben a ning�
 
 ## Guía de lectura
 
-- **Texto resaltado**: opacidad del texto dentro de la guía (0–100 %).
-- **Texto no resaltado**: opacidad del resto del texto, con **−** / **+** de a 10 %; los bloques muestran el nivel.
+- **Texto resaltado** / **Texto no resaltado**: opacidad del texto dentro y fuera de la guía,
+  con **−** / **+** de a 10 %; los bloques muestran el nivel.
 - **Líneas**: cuántas líneas abarca la franja.
 - **Modo**: *Ajustar a línea* (la franja se ajusta a las líneas reales del texto)
   o *Franja libre* (alto fijo; sirve para PDFs escaneados sin texto).

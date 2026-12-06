@@ -8,7 +8,6 @@ const pct = x => `${Math.round(x * 100)}%`
 // [element id, setting key, input → value, value → input, output id, value → label]
 const bindings = [
     ['guide-enabled', 'guideEnabled', el => el.checked, (el, v) => el.checked = v],
-    ['hl-opacity', 'highlightOpacity', el => el.value / 100, (el, v) => el.value = Math.round(v * 100), 'hl-value', pct],
     ['lines', 'linesPerBand', el => +el.value, (el, v) => el.value = v, 'lines-value', String],
     ['mode', 'mode', el => el.value, (el, v) => el.value = v],
     ['follow-mouse', 'followMouse', el => el.checked, (el, v) => el.checked = v],
@@ -45,21 +44,25 @@ export function setupToolbar({ getReader, openFile, toggleHelp, showLibrary }) {
     syncLinesState()
     onSettingChange(k => (k === 'mode' || k === 'wordMode') && syncLinesState())
 
-    // Text outside the guide: − / + in 10 % steps, shown as ten blocks.
-    const blocks = Array.from({ length: 10 }, () => document.createElement('i'))
-    $('dim-blocks').append(...blocks)
-    const syncDim = () => {
-        const v = settings.dimOpacity
-        const filled = Math.round(v * 10)
-        blocks.forEach((b, i) => b.classList.toggle('on', i < filled))
-        $('dim-value').textContent = pct(v)
-        $('dim-down').disabled = v <= 0
-        $('dim-up').disabled = v >= 1
+    // Text opacities: − / + in 10 % steps, shown as ten blocks.
+    const blockStepper = (prefix, key) => {
+        const blocks = Array.from({ length: 10 }, () => document.createElement('i'))
+        $(`${prefix}-blocks`).append(...blocks)
+        const sync = () => {
+            const v = settings[key]
+            const filled = Math.round(v * 10)
+            blocks.forEach((b, i) => b.classList.toggle('on', i < filled))
+            $(`${prefix}-value`).textContent = pct(v)
+            $(`${prefix}-down`).disabled = v <= 0
+            $(`${prefix}-up`).disabled = v >= 1
+        }
+        sync()
+        onSettingChange(k => k === key && sync())
+        $(`${prefix}-down`).addEventListener('click', () => setSetting(key, stepTenth(settings[key], -1)))
+        $(`${prefix}-up`).addEventListener('click', () => setSetting(key, stepTenth(settings[key], 1)))
     }
-    syncDim()
-    onSettingChange(k => k === 'dimOpacity' && syncDim())
-    $('dim-down').addEventListener('click', () => setSetting('dimOpacity', stepTenth(settings.dimOpacity, -1)))
-    $('dim-up').addEventListener('click', () => setSetting('dimOpacity', stepTenth(settings.dimOpacity, 1)))
+    blockStepper('hl', 'highlightOpacity')
+    blockStepper('dim', 'dimOpacity')
 
     // Colour palette: a button with the current colour opens 20 swatches.
     const colorMenu = $('color-menu')
