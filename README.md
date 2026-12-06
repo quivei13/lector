@@ -29,7 +29,8 @@ En el iPhone: abrí la dirección en Safari, tocá **Compartir → Agregar a pan
 y abrí la app una vez con internet. A partir de ahí funciona sin conexión.
 Los libros no se suben a ningún lado: se abren desde el teléfono.
 
-- **▲ / ▼**: línea anterior / siguiente. En palabra por palabra se reemplazan por **▶ / ❚❚**.
+- **Abajo a la izquierda / derecha**: línea anterior / siguiente (▲ / ▼). En palabra por palabra
+  pasan a ser palabra anterior / siguiente (← / →) y aparece **▶ / ❚❚** abajo al centro.
 - **Tocar el texto**: lleva la franja a esa línea o palabra.
 - **Deslizar a los costados**: cambia de página en EPUB y MOBI; en PDF se desplaza con el dedo.
 

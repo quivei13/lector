@@ -138,8 +138,8 @@ export function setupControls({ guide, getReader, actions }) {
 
     listen(document)
 
-    document.getElementById('touch-prev').addEventListener('click', () => guide.move(-1))
-    document.getElementById('touch-next').addEventListener('click', () => guide.move(1))
+    document.getElementById('touch-prev').addEventListener('click', () => guide.step(-1))
+    document.getElementById('touch-next').addEventListener('click', () => guide.step(1))
     const syncGuideOff = () => document.body.classList.toggle('guide-off', !settings.guideEnabled)
     syncGuideOff()
     onSettingChange(k => k === 'guideEnabled' && syncGuideOff())

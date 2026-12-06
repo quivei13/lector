@@ -34,7 +34,13 @@ export function setupToolbar({ getReader, openFile, toggleHelp, showLibrary }) {
     const syncLinesState = () => {
         $('lines').disabled = settings.mode === 'free' || settings.wordMode
         $('word-mode').disabled = settings.mode === 'free'
-        document.body.classList.toggle('word-mode', settings.wordMode && settings.mode === 'snap')
+        const words = settings.wordMode && settings.mode === 'snap'
+        document.body.classList.toggle('word-mode', words)
+        // Words go sideways (← →), lines up and down (▲ ▼).
+        $('touch-prev').textContent = words ? '←' : '▲'
+        $('touch-next').textContent = words ? '→' : '▼'
+        $('touch-prev').setAttribute('aria-label', words ? 'Palabra anterior' : 'Línea anterior')
+        $('touch-next').setAttribute('aria-label', words ? 'Palabra siguiente' : 'Línea siguiente')
     }
     syncLinesState()
     onSettingChange(k => (k === 'mode' || k === 'wordMode') && syncLinesState())

@@ -183,6 +183,13 @@ export class ReadingGuide {
         this.playing ? this.pause() : this.play()
     }
 
+    // A manual step while reading on its own: the chosen word gets its full
+    // time before the reading moves on.
+    async step(delta) {
+        await this.move(delta)
+        if (this.playing) this.#restartPace()
+    }
+
     // Each word is due at a fixed time, so late timers and page turns do not
     // add up: the pace stays at exactly `wordsPerMinute`.
     #restartPace() {
