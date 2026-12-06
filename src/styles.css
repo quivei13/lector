@@ -757,8 +757,12 @@ body:not(.style-letters) .letters-only { display: none; }
         top: 100%;
         left: 0;
         right: 0;
-        max-height: 60dvh;
+        /* All the way down to the bottom of the screen (under the top bar),
+           scrolling only if the phone is too short for every card. */
+        max-height: calc(100dvh - 56px - env(safe-area-inset-top));
         overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
     .guide-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

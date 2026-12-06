@@ -67,6 +67,9 @@ export function setupToolbar({ getReader, openFile, toggleHelp, showLibrary }) {
     // Colour palette: a button with the current colour opens 20 swatches.
     const colorMenu = $('color-menu')
     const colorBtn = $('color-btn')
+    // Lives outside the options panel: on the iPhone a scrolling panel clips
+    // whatever floats inside it.
+    document.body.append(colorMenu)
     const swatches = COLORS.map(([name, hex]) => {
         const b = document.createElement('button')
         b.type = 'button'
@@ -112,6 +115,7 @@ export function setupToolbar({ getReader, openFile, toggleHelp, showLibrary }) {
         if (!colorMenu.hidden && !e.target.closest('#color-menu, #color-btn')) closeColors()
     })
     window.addEventListener('resize', closeColors)
+    $('guide-bar').addEventListener('scroll', closeColors, { passive: true })
 
     // The colour only matters for "Letras de color".
     const syncStyle = () => document.body.classList.toggle('style-letters', settings.highlightStyle === 'letters')
