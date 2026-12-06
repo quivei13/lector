@@ -82,6 +82,10 @@ const applyTheme = () => {
     document.documentElement.dataset.theme = settings.theme
     document.documentElement.style.setProperty('--page-bg', t.pageBg)
     document.documentElement.style.setProperty('--pdf-filter', t.pdfFilter)
+    // iOS paints the strip under the clock and battery with this colour:
+    // it has to match the top bar of the current theme.
+    const barColor = getComputedStyle(document.documentElement).getPropertyValue('--bar-bg').trim()
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barColor)
 }
 applyTheme()
 

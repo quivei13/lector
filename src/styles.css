@@ -34,6 +34,9 @@
 
 * { box-sizing: border-box; }
 
+/* Behind the status bar and when the page bounces: the top bar's colour. */
+html { background: var(--bar-bg); }
+
 [hidden] { display: none !important; }
 
 html, body {
