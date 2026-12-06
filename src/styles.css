@@ -37,6 +37,22 @@
 /* Behind the status bar and when the page bounces: the top bar's colour. */
 html { background: var(--bar-bg); }
 
+/* As a Home Screen app iOS shows the clock and battery in white. On the light
+   and sepia themes a soft dark strip behind them keeps them readable. */
+@media (display-mode: standalone) {
+    :root:not([data-theme="dark"]) body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: env(safe-area-inset-top);
+        z-index: 60;
+        background: rgba(0, 0, 0, 0.35);
+        pointer-events: none;
+    }
+}
+
 [hidden] { display: none !important; }
 
 html, body {
