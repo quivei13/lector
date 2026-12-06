@@ -40,6 +40,11 @@ html { background: var(--bar-bg); }
 /* As a Home Screen app iOS shows the clock and battery in white. On the light
    and sepia themes a soft dark strip behind them keeps them readable. */
 @media (display-mode: standalone) {
+    /* iOS blurs the content just under the clock, a little past the safe
+       area. The top bar's buttons start below that blur. */
+    #top-bar { padding-top: calc(20px + env(safe-area-inset-top)) !important; }
+    body .toast { top: calc(84px + env(safe-area-inset-top)); }
+
     :root:not([data-theme="dark"]) body::before {
         content: '';
         position: fixed;
@@ -778,7 +783,7 @@ body:not(.style-letters) .letters-only { display: none; }
         right: 0;
         /* All the way down to the bottom of the screen (under the top bar),
            scrolling only if the phone is too short for every card. */
-        max-height: calc(100dvh - 56px - env(safe-area-inset-top));
+        max-height: calc(100dvh - 68px - env(safe-area-inset-top));
         overflow-y: auto;
         overscroll-behavior: contain;
         padding-bottom: calc(12px + env(safe-area-inset-bottom));
