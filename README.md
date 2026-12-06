@@ -48,12 +48,13 @@ leyéndolo. Los archivos quedan guardados en el dispositivo (no se suben a ning�
 - **Líneas**: cuántas líneas abarca la franja.
 - **Modo**: *Ajustar a línea* (la franja se ajusta a las líneas reales del texto)
   o *Franja libre* (alto fijo; sirve para PDFs escaneados sin texto).
-- **Letra A− / A+** en la barra superior: tamaño de letra en EPUB/MOBI (zoom en PDF); el porcentaje vuelve al tamaño original.
+- **Letra A− / A+** (en ⚙): tamaño de letra en EPUB/MOBI (zoom en PDF); el porcentaje vuelve al tamaño original.
 - **Palabra por palabra** (`W`): la franja resalta una sola palabra y avanza sola, a 200 palabras
   por minuto de entrada (control **Velocidad**, de 100 a 400), siguiendo de línea en línea y de página en página. **▶ Reproducir / ❚❚ Pausa**
   (o `Espacio`) la detiene y la retoma; un clic en una palabra lleva la lectura ahí.
   `↓`/`↑` siguen moviendo de a una palabra. Solo en modo *Ajustar a línea*.
-- **⚙ Opciones**: oculta o muestra la barra de opciones de la guía para dejar más espacio al texto.
+- **⚙** (arriba a la derecha): muestra u oculta las opciones: **Tema**, tamaño de **Letra**
+  (zoom en PDF) y todas las opciones de la guía. En la biblioteca solo muestra el tema.
 - **☰ Índice** (`I`): lista de capítulos o secciones del documento; un clic lleva a esa parte y la sección actual aparece marcada.
 - **Estilo**: *Zona* pinta un rectángulo detrás del texto; *Letras de color* pinta las letras
   mismas del **Color** elegido entre 20 de una paleta (solo aparece con este estilo). En tema

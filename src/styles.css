@@ -221,11 +221,15 @@ kbd {
 }
 
 body:not(.has-doc) [data-needs-doc] { display: none; }
-body:not(.has-doc) .guide-bar { display: none; }
+/* Without a book the options only hold the theme. */
+body:not(.has-doc) .guide-bar > :not(.always) { display: none; }
 body.options-hidden .guide-bar { display: none; }
 
-#options-btn[aria-expanded="true"] { border-color: var(--accent); }
-#options-btn .chevron { font-size: 10px; color: var(--muted); }
+/* The gear sits in the top-right corner. */
+#options-btn { order: 99; margin-left: auto; }
+.icon-btn { display: grid; place-items: center; width: 40px; padding: 0; }
+.icon { display: block; }
+#options-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 
 /* ---- reader area ---- */
 
@@ -617,7 +621,7 @@ body:not(.style-letters) .letters-only { display: none; }
 @media (pointer: coarse) {
     .book-remove { opacity: 1; }
     body.has-doc .touch-controls { display: flex; }
-    /* Word by word reads on its own: one play / pause button replaces ▲ / ▼. */
+    /* Play / pause lives at the bottom, between ← and →. */
     #play-btn { display: none; }
     body.guide-off .touch-controls { display: none; }
     .fine-pointer, #help-btn, .bar kbd, .switch:has(#follow-mouse) { display: none; }
@@ -640,10 +644,11 @@ body:not(.style-letters) .letters-only { display: none; }
     body.has-doc .doc-title { display: none; }
     .wide-only { display: none; }
     #library-btn { min-width: 40px; font-size: 18px; }
-    #top-bar .group > .muted:not(#page-label),
-    #zoom-name { display: none; }
-    .group:has(#prev-btn) { flex: 1 1 170px; min-width: 0; order: 2; }
-    .group:has(#zoom-in) { order: 3; }
+    /* One row: ‹  Índice  page  ⚙ */
+    .group:has(#prev-btn) { flex: 1 1 120px; min-width: 0; }
+    body.has-doc .touch-controls { display: flex; }
+    body.guide-off .touch-controls { display: none; }
+    #play-btn { display: none; }
     #page-label {
         flex: 1;
         min-width: 0;

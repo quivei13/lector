@@ -29,13 +29,13 @@
             <span id="page-label" class="muted"></span>
             <button id="next-btn" title="Página siguiente (→)" aria-label="Página siguiente">›</button>
         </div>
-        <div class="group" data-needs-doc>
-            <span id="zoom-name" class="muted">Letra</span>
-            <button id="zoom-out" class="font-btn" title="Achicar (Ctrl/⌘ −)" aria-label="Achicar">A−</button>
-            <button id="zoom-label" class="zoom-value" title="Volver al tamaño original (Ctrl/⌘ 0)"></button>
-            <button id="zoom-in" class="font-btn big" title="Agrandar (Ctrl/⌘ +)" aria-label="Agrandar">A+</button>
-        </div>
-        <label class="group">
+        <button id="play-btn" class="word-only" data-needs-doc title="Reproducir / pausar palabra por palabra (Espacio)">▶ Reproducir</button>
+        <button id="help-btn" title="Atajos de teclado (?)" aria-label="Atajos de teclado">?</button>
+        <button id="options-btn" class="icon-btn" aria-controls="guide-bar" aria-label="Opciones" title="Opciones"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </header>
+
+    <section class="bar guide-bar" id="guide-bar" aria-label="Opciones">
+        <label class="group always">
             <span class="muted">Tema</span>
             <select id="theme">
                 <option value="light">Claro</option>
@@ -43,12 +43,12 @@
                 <option value="dark">Oscuro</option>
             </select>
         </label>
-        <button id="play-btn" class="word-only" data-needs-doc title="Reproducir / pausar palabra por palabra (Espacio)">▶ Reproducir</button>
-        <button id="options-btn" data-needs-doc aria-controls="guide-bar" title="Mostrar / ocultar las opciones de la guía">⚙ Opciones <span class="chevron" aria-hidden="true">▴</span></button>
-        <button id="help-btn" title="Atajos de teclado (?)" aria-label="Atajos de teclado">?</button>
-    </header>
-
-    <section class="bar guide-bar" id="guide-bar" aria-label="Guía de lectura">
+        <div class="group" data-needs-doc>
+            <span id="zoom-name" class="muted">Letra</span>
+            <button id="zoom-out" class="font-btn" title="Achicar (Ctrl/⌘ −)" aria-label="Achicar">A−</button>
+            <button id="zoom-label" class="zoom-value" title="Volver al tamaño original (Ctrl/⌘ 0)"></button>
+            <button id="zoom-in" class="font-btn big" title="Agrandar (Ctrl/⌘ +)" aria-label="Agrandar">A+</button>
+        </div>
         <label class="switch">
             <input type="checkbox" id="guide-enabled">
             <span>Guía <kbd>G</kbd></span>

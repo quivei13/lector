@@ -124,7 +124,6 @@ export function setupToolbar({ getReader, openFile, toggleHelp, showLibrary }) {
         const open = settings.optionsOpen
         document.body.classList.toggle('options-hidden', !open)
         $('options-btn').setAttribute('aria-expanded', open)
-        $('options-btn').querySelector('.chevron').textContent = open ? '▴' : '▾'
     }
     syncOptions()
     onSettingChange(k => k === 'optionsOpen' && syncOptions())
