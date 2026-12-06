@@ -55,7 +55,7 @@ leyéndolo. Los archivos quedan guardados en el dispositivo (no se suben a ning�
 - **⚙ Opciones**: oculta o muestra la barra de opciones de la guía para dejar más espacio al texto.
 - **☰ Índice** (`I`): lista de capítulos o secciones del documento; un clic lleva a esa parte y la sección actual aparece marcada.
 - **Estilo**: *Zona* pinta un rectángulo detrás del texto; *Letras de color* pinta las letras
-  mismas del **Color** elegido (el selector solo aparece con este estilo). En tema
+  mismas del **Color** elegido entre 20 de una paleta (solo aparece con este estilo). En tema
   claro, los colores muy claros se oscurecen lo justo para que se puedan leer.
 - **Seguir puntero**, y **tema** claro / sepia / oscuro.
 

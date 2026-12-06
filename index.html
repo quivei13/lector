@@ -95,10 +95,14 @@
                 <option value="letters">Letras de color</option>
             </select>
         </label>
-        <label class="group color letters-only">
-            <span class="muted">Color</span>
-            <input type="color" id="tint-color">
-        </label>
+        <div class="group color letters-only">
+            <span class="muted" id="color-label">Color</span>
+            <button type="button" id="color-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="color-label color-name">
+                <span class="swatch" id="color-current"></span>
+                <span class="visually-hidden" id="color-name"></span>
+            </button>
+            <div id="color-menu" class="color-menu" role="group" aria-label="Colores" hidden></div>
+        </div>
     </section>
     </div>
 

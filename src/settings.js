@@ -9,6 +9,15 @@ export const THEMES = {
     dark: { pageBg: '#1f1f1f', text: '#dcdcdc', pdfFilter: 'invert(0.88) hue-rotate(180deg)' },
 }
 
+// The colours offered for "Letras de color".
+export const COLORS = [
+    ['Amarillo', '#ffd84d'], ['Dorado', '#e0a800'], ['Ámbar', '#ffb020'], ['Naranja', '#ff7a1a'],
+    ['Coral', '#ff6b5b'], ['Rojo', '#e53935'], ['Frambuesa', '#ff4d67'], ['Rosa', '#ff5fa2'],
+    ['Fucsia', '#e056fd'], ['Violeta', '#a855f7'], ['Índigo', '#6366f1'], ['Azul', '#3b82f6'],
+    ['Celeste', '#38bdf8'], ['Cian', '#22d3ee'], ['Turquesa', '#14b8a6'], ['Verde', '#22c55e'],
+    ['Lima', '#a3e635'], ['Oliva', '#9a9a2e'], ['Canela', '#b07a4a'], ['Gris', '#8a94a6'],
+]
+
 export const DEFAULTS = {
     guideEnabled: true,
     mode: 'snap',              // 'snap' (ajustar a línea) | 'free' (franja libre)

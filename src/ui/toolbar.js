@@ -1,6 +1,6 @@
 // Two-way binding between the toolbar controls and the settings.
 
-import { settings, setSetting, onSettingChange, stepTenth } from '../settings.js'
+import { settings, setSetting, onSettingChange, stepTenth, COLORS } from '../settings.js'
 
 const $ = id => document.getElementById(id)
 const pct = x => `${Math.round(x * 100)}%`
@@ -14,7 +14,6 @@ const bindings = [
     ['follow-mouse', 'followMouse', el => el.checked, (el, v) => el.checked = v],
     ['word-mode', 'wordMode', el => el.checked, (el, v) => el.checked = v],
     ['wpm', 'wordsPerMinute', el => +el.value, (el, v) => el.value = v, 'wpm-value', v => `${v} p/min`],
-    ['tint-color', 'tintColor', el => el.value, (el, v) => el.value = v],
     ['highlight-style', 'highlightStyle', el => el.value, (el, v) => el.value = v],
     ['theme', 'theme', el => el.value, (el, v) => el.value = v],
 ]
@@ -55,6 +54,55 @@ export function setupToolbar({ getReader, openFile, toggleHelp, showLibrary }) {
     onSettingChange(k => k === 'dimOpacity' && syncDim())
     $('dim-down').addEventListener('click', () => setSetting('dimOpacity', stepTenth(settings.dimOpacity, -1)))
     $('dim-up').addEventListener('click', () => setSetting('dimOpacity', stepTenth(settings.dimOpacity, 1)))
+
+    // Colour palette: a button with the current colour opens 20 swatches.
+    const colorMenu = $('color-menu')
+    const colorBtn = $('color-btn')
+    const swatches = COLORS.map(([name, hex]) => {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = 'swatch-btn'
+        b.title = name
+        b.setAttribute('aria-label', name)
+        b.style.setProperty('--c', hex)
+        b.addEventListener('click', () => {
+            setSetting('tintColor', hex)
+            closeColors()
+            colorBtn.focus({ preventScroll: true })
+        })
+        return [hex, b]
+    })
+    colorMenu.append(...swatches.map(([, b]) => b))
+    const syncColor = () => {
+        const hex = settings.tintColor.toLowerCase()
+        $('color-current').style.background = hex
+        $('color-name').textContent = COLORS.find(([, h]) => h === hex)?.[0] ?? hex
+        for (const [h, b] of swatches) b.setAttribute('aria-pressed', h === hex)
+    }
+    syncColor()
+    onSettingChange(k => k === 'tintColor' && syncColor())
+
+    // Fixed position, so a scrolling options bar (phones) does not clip it.
+    const openColors = () => {
+        colorMenu.hidden = false
+        const r = colorBtn.getBoundingClientRect()
+        const m = colorMenu.getBoundingClientRect()
+        const left = Math.min(Math.max(8, r.left + r.width / 2 - m.width / 2), innerWidth - m.width - 8)
+        const top = r.bottom + 8 + m.height < innerHeight ? r.bottom + 8 : Math.max(8, r.top - 8 - m.height)
+        Object.assign(colorMenu.style, { left: `${left}px`, top: `${top}px` })
+        colorBtn.setAttribute('aria-expanded', 'true')
+        ;(swatches.find(([h]) => h === settings.tintColor.toLowerCase())?.[1] ?? swatches[0][1]).focus({ preventScroll: true })
+    }
+    const closeColors = () => {
+        if (colorMenu.hidden) return
+        colorMenu.hidden = true
+        colorBtn.setAttribute('aria-expanded', 'false')
+    }
+    colorBtn.addEventListener('click', () => colorMenu.hidden ? openColors() : closeColors())
+    document.addEventListener('pointerdown', e => {
+        if (!colorMenu.hidden && !e.target.closest('#color-menu, #color-btn')) closeColors()
+    })
+    window.addEventListener('resize', closeColors)
 
     // The colour only matters for "Letras de color".
     const syncStyle = () => document.body.classList.toggle('style-letters', settings.highlightStyle === 'letters')
@@ -107,5 +155,6 @@ export function setupToolbar({ getReader, openFile, toggleHelp, showLibrary }) {
         setTitle: t => $('doc-title').textContent = t,
         setLocation: t => $('page-label').textContent = t,
         updateZoom,
+        closeColors,
     }
 }

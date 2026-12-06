@@ -162,13 +162,52 @@ button.primary {
 
 .switch input { accent-color: var(--accent); width: 16px; height: 16px; }
 
-.color input[type="color"] {
-    width: 34px;
-    height: 26px;
-    padding: 0;
-    border: 1px solid var(--bar-border);
+#color-btn { padding: 4px 8px; }
+
+.swatch {
+    display: block;
+    width: 28px;
+    height: 18px;
     border-radius: 4px;
-    background: none;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.color-menu {
+    position: fixed;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, 36px);
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--bar-border);
+    border-radius: 12px;
+    background: var(--bar-bg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.swatch-btn {
+    width: 36px;
+    height: 36px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.swatch-btn[aria-pressed="true"] {
+    border-color: var(--bar-bg);
+    outline: 2px solid var(--fg);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 kbd {

@@ -47,7 +47,7 @@ const controls = setupControls({
         toggleHelp,
         toggleToc: toc.toggle,
         showLibrary: () => showLibrary(),
-        closePanels: () => { closeHelp(); toc.close() },
+        closePanels: () => { closeHelp(); toc.close(); toolbar.closeColors() },
     },
 })
 

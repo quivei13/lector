@@ -26,6 +26,7 @@ export function setupControls({ guide, getReader, actions }) {
         // Inside the table of contents the keys keep their usual meaning
         // (Tab, Enter, arrows to scroll), except for the panel's own toggle.
         if (e.target.closest?.('#toc') && e.key !== 'i' && e.key !== 'I') return
+        if (e.target.closest?.('#color-menu')) return
         const reader = getReader()
 
         const handled = (() => {
